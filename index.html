@@ -169,8 +169,8 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 .d-head h1{font-size:clamp(26px,6vw,36px);font-weight:800;letter-spacing:-.02em}
 .d-head .sub{color:var(--muted);font-size:15px}
 .d-head .stars{font-size:22px}
-.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.facts div{background:var(--surface);padding:12px 14px;min-width:0;box-shadow:1px 1px 0 var(--line)}
+.facts{display:flex;flex-wrap:wrap;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.facts div{flex:1 1 150px;background:var(--surface);padding:12px 14px;min-width:0;box-shadow:1px 1px 0 var(--line)}
 .facts dt{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .facts dd{margin:3px 0 0;font-weight:500;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px}
 .swatch{width:16px;height:16px;border-radius:50%;border:1px solid var(--glass-line);flex:none;display:inline-block}
@@ -256,16 +256,17 @@ html,body{overflow-x:hidden}
 @keyframes pop{from{transform:translateY(8px);opacity:.3}}
 
 /* stats */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.kpis div{background:var(--surface);padding:14px 16px;display:grid;gap:2px;box-shadow:1px 1px 0 var(--line)}
+.kpis{display:flex;flex-wrap:wrap;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpis div{flex:1 1 140px;min-width:0;background:var(--surface);padding:14px 16px;display:grid;gap:2px;align-content:start;box-shadow:1px 1px 0 var(--line)}
+@media (min-width:800px){.kpis div{flex:1 1 100px}}
 .kpis b{font:800 28px var(--display);letter-spacing:-.02em}
 .kpis span{font-size:12.5px;color:var(--muted)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
 .bars{display:grid;gap:9px}
 .bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.6em;gap:10px;align-items:center;font-size:13.5px}
 .bar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.bar .trk{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
-.bar .fill{height:100%;background:var(--accent);border-radius:5px}
+.bar .trk{display:block;height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.bar .fill{display:block;height:100%;min-width:3px;background:var(--accent);border-radius:5px}
 .bar .v{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
 .mapwrap{border-radius:10px;overflow:hidden;background:var(--surface-2)}
 .mapwrap svg{display:block;width:100%;height:auto}
@@ -277,7 +278,21 @@ html,body{overflow-x:hidden}
 .cal button.sel{outline:2px solid var(--accent);outline-offset:1px}
 .cal .blank{visibility:hidden}
 .calhead{display:flex;align-items:center;gap:4px}
-.calhead h3{font-size:16px;min-width:9.5em;text-align:center;text-transform:capitalize}
+.calhead h3{font-size:16px;min-width:9.5em;text-align:center;text-transform:capitalize;margin:0}
+.calt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font:inherit;font-weight:700;text-transform:capitalize}
+.calt::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.calt[aria-expanded=true]::after{transform:rotate(-135deg) translate(-2px,-1px)}
+.calt:hover,.calt:focus-visible{background:var(--surface-2)}.calt:focus-visible{outline:2px solid var(--accent)}
+.calpick{display:grid;gap:10px}.calpick .yr{display:flex;align-items:center;justify-content:space-between}.calpick .yr b{font:700 17px var(--display)}
+.calpick .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.calpick .mg button{border:1px solid var(--line);background:var(--surface-2);color:var(--fg);border-radius:10px;padding:10px 4px;display:grid;gap:2px;justify-items:center;font:600 14px var(--body);cursor:pointer;text-transform:capitalize}
+.calpick .mg button small{font:500 11.5px var(--mono);color:var(--muted);text-transform:none}
+.calpick .mg button.has{background:color-mix(in srgb,var(--accent) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.calpick .mg button.cur{outline:2px solid var(--accent);outline-offset:1px}
+.calfoot{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:10px}.calfoot p{margin:0;font-size:13.5px}.calbtns{display:flex;gap:6px;flex-wrap:wrap}
+.calfoot .btn{padding:5px 11px;font-size:13px}
+.cal button .n{position:absolute;top:2px;right:4px;font:700 9.5px var(--mono);line-height:1;color:var(--accent-ink);opacity:.9}
+#cal:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:10px}
 .daylist{display:grid;gap:8px;margin-top:12px}
 
 /* achievements */
@@ -452,7 +467,7 @@ const metaGet=k=>store.db?tx('meta','readonly',s=>s.get(k)):Promise.resolve(stor
 const metaSet=(k,v)=>store.db?tx('meta','readwrite',s=>s.put(v,k)):(store.mem.meta.set(k,v),Promise.resolve());
 
 /* ---------- state ---------- */
-const S={beers:[],settings:{country:'FR',currency:'EUR',quality:'mid',theme:'system',hidden:[],view:'list',sort:'date-desc'},q:'',lastBackup:null,installed:null,calMonth:null,calDay:null,demoChecked:false};
+const S={beers:[],settings:{country:'FR',currency:'EUR',quality:'mid',theme:'system',hidden:[],view:'list',sort:'date-desc'},q:'',lastBackup:null,installed:null,calMonth:null,calDay:null,calPick:false,calYear:null,demoChecked:false};
 const urls=new WeakMap();
 const urlOf=b=>{if(!(b instanceof Blob))return'';let u=urls.get(b);if(!u){u=URL.createObjectURL(b);urls.set(b,u)}return u};
 
@@ -624,13 +639,12 @@ function openUntappd(){
   const close=()=>{d.hidden=true;d.innerHTML='';document.removeEventListener('keydown',kk)},kk=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kk);
   const step1=(msg)=>{d.innerHTML=`<div class="dlg-box utt" role="dialog" aria-modal="true"><h3>Compléter depuis Untappd</h3>
     <ol><li>Ouvre la recherche Untappd pour « ${esc(name)} » :<br><a class="btn primary" style="margin-top:6px;display:inline-flex" href="${esc(url)}" target="_blank" rel="noopener">Ouvrir Untappd ${ic('ext')}</a></li>
-    <li>Choisis la bonne bière dans la liste.</li><li>Sur sa page : <b>Tout sélectionner</b>, puis <b>Copier</b>.</li><li>Colle le texte ici :</li></ol>
+    <li>Choisis la bonne bière dans la liste.</li><li>Sur sa page : <b>Tout sélectionner</b>, puis <b>Copier</b>.</li><li>Colle le texte ici (appui long ou Ctrl+V) :</li></ol>
     <textarea id="uttTxt" placeholder="Colle ici le texte de la page Untappd…" aria-label="Texte de la page Untappd"></textarea>
     ${msg?`<p class="warn">${esc(msg)}</p>`:''}
     <p class="hint" style="margin:0">Le texte reste dans ton navigateur : rien n'est envoyé.</p>
-    <div class="dlg-actions"><button class="btn ghost" id="uttNo">Annuler</button><button class="btn" id="uttPaste">Coller</button><button class="btn primary" id="uttGo">Analyser</button></div></div>`;
+    <div class="dlg-actions"><button class="btn ghost" id="uttNo">Annuler</button><button class="btn primary" id="uttGo">Analyser</button></div></div>`;
     d.hidden=false;$('#uttNo').onclick=close;d.onclick=e=>{if(e.target===d)close()};
-    $('#uttPaste').onclick=async()=>{try{$('#uttTxt').value=await navigator.clipboard.readText()}catch(e){toast("Impossible de lire le presse-papiers ici : colle avec un appui long ou Ctrl+V.")}};
     $('#uttGo').onclick=()=>{const r=parseUntappd($('#uttTxt').value);if(!r.ok)step1("Je n'ai pas reconnu une page de bière Untappd. Vérifie que tu as copié toute la page d'une bière, pas la liste de résultats.");else step2(r)}};
   const step2=r=>{
     const cur={name:$('#e_name'),style:$('#e_style'),brewery:$('#e_brewery'),abv:$('#e_abv'),ibu:$('#e_ibu')};
@@ -921,7 +935,7 @@ function renderStats(){
   $('#main').innerHTML=`<div class="view">
     <div class="kpis">${[[c.beers,'bières'],[c.breweries,'brasseries'],[c.styles,'styles'],[c.countries,'pays'],[c.places,'lieux'],[days.size,'jours actifs'],[avg==null?'—':fmtNum(avg,2),'note moyenne']].map(([n,l])=>`<div><b class="num">${n}</b><span>${l}</span></div>`).join('')}</div>
     <div class="two">
-      <section class="panel"><div class="panel-head"><h2>Ton activité</h2><div class="calhead"><button class="iconbtn" data-cal="-1" aria-label="Mois précédent">${ic('back')}</button><h3 id="calT"></h3><button class="iconbtn" data-cal="1" aria-label="Mois suivant">${ic('next')}</button></div></div><div id="cal"></div><div id="calDay"></div></section>
+      <section class="panel"><div class="panel-head"><h2>Ton activité</h2><div class="calhead"><button class="iconbtn" data-cal="-1" aria-label="Mois précédent">${ic('back')}</button><h3><button type="button" class="calt" id="calT" aria-haspopup="true" aria-expanded="false" aria-label="Choisir un mois ou une année"></button></h3><button class="iconbtn" data-cal="1" aria-label="Mois suivant">${ic('next')}</button></div></div><div id="cal"></div><div id="calDay"></div></section>
       <section class="panel"><div class="panel-head"><h2>Ta carte des bières</h2><span class="muted num">${c.countries} pays · ${c.conts.size} continent${c.conts.size>1?'s':''}</span></div><div id="statMap">${mapSVG()}</div><div style="margin-top:14px">${barsHTML(topN('country',5,countryName).map(x=>({...x,pre:flag(x.code)?flag(x.code)+' ':''})))}</div></section>
     </div>
     <div class="two">
@@ -938,15 +952,37 @@ function renderStats(){
     <p class="fact" style="text-align:center"><b>Le saviez-vous ?</b> ${esc(fact())}</p>
   </div>`;
   drawCal();drawStatMap();
-  $$('[data-cal]').forEach(b=>b.onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+ +b.dataset.cal,1);S.calDay=null;drawCal()});
-}
-function drawCal(){const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();$('#calT').textContent=m.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-  const cnt={};S.beers.forEach(b=>{if(b.date)cnt[b.date]=(cnt[b.date]||0)+1});const max=Math.max(1,...Object.values(cnt));
+  $$('[data-cal]').forEach(b=>b.onclick=()=>calGo(new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+ +b.dataset.cal,1)));
+  $('#calT').onclick=()=>{S.calPick=!S.calPick;S.calYear=S.calMonth.getFullYear();drawCal()};
+  bindCal()}
+const calGo=d=>{S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calDay=null;S.calPick=false;drawCal()};
+const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+function bindCal(){const el=$('#cal');if(!el)return;let x0=null,y0=null;
+  el.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0==null||S.calPick)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6)calGo(new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+(dx<0?1:-1),1))},{passive:true});
+  el.addEventListener('keydown',e=>{if(S.calPick||e.target.closest('button')&&!/^(ArrowLeft|ArrowRight|PageUp|PageDown)$/.test(e.key))return;
+    const k={ArrowLeft:-1,PageUp:-1,ArrowRight:1,PageDown:1}[e.key];if(!k)return;e.preventDefault();calGo(new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+k,1));$('#cal')?.focus()})}
+function drawCal(){const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
+  const cnt={};S.beers.forEach(b=>{if(b.date)cnt[b.date]=(cnt[b.date]||0)+1});
+  const T=$('#calT');T.textContent=m.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});T.setAttribute('aria-expanded',S.calPick?'true':'false');
+  const last=S.beers.map(b=>b.date).filter(Boolean).sort().pop();
+  if(S.calPick){const Y=S.calYear||y,mc=Array(12).fill(0);Object.entries(cnt).forEach(([k,n])=>{if(+k.slice(0,4)===Y)mc[+k.slice(5,7)-1]+=n});
+    $('#cal').innerHTML=`<div class="calpick"><div class="yr"><button class="iconbtn" data-cy="-1" aria-label="Année précédente">${ic('back')}</button><b class="num">${Y}</b><button class="iconbtn" data-cy="1" aria-label="Année suivante">${ic('next')}</button></div>
+      <div class="mg">${MOIS.map((l,i)=>`<button type="button" data-cm="${i}" class="${mc[i]?'has':''} ${Y===y&&i===mo?'cur':''}" aria-label="${new Date(Y,i,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})} : ${mc[i]} bière${mc[i]>1?'s':''}">${l}<small>${mc[i]?mc[i]+' bière'+(mc[i]>1?'s':''):'—'}</small></button>`).join('')}</div></div>`;
+    $$('#cal [data-cy]').forEach(b=>b.onclick=()=>{S.calYear=Y+ +b.dataset.cy;drawCal()});
+    $$('#cal [data-cm]').forEach(b=>b.onclick=()=>calGo(new Date(Y,+b.dataset.cm,1)));
+    $('#calDay').innerHTML='';return}
+  const max=Math.max(1,...Object.values(cnt));
   const first=(new Date(y,mo,1).getDay()+6)%7,nd=new Date(y,mo+1,0).getDate(),t=today();let monthN=0;
   let h=['L','M','M','J','V','S','D'].map(d=>`<span class="wd">${d}</span>`).join('')+'<span class="blank"></span>'.repeat(first);
   for(let d=1;d<=nd;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,n=cnt[k]||0;monthN+=n;const pct=n?Math.round(45+55*n/max):0;
-    h+=`<button class="${n?'has':''} ${k===t?'today':''} ${S.calDay===k?'sel':''}" data-day="${k}" ${n?`style="background:color-mix(in srgb,var(--accent) ${pct}%,var(--surface-2))"`:''} aria-label="${d} : ${n} bière${n>1?'s':''}">${d}</button>`}
-  $('#cal').innerHTML=`<div class="cal">${h}</div><p class="muted" style="margin:10px 0 0;font-size:13.5px">Ce mois-ci : <b class="num" style="color:var(--fg)">${monthN}</b> bière${monthN>1?'s':''}</p>`;
+    h+=`<button class="${n?'has':''} ${k===t?'today':''} ${S.calDay===k?'sel':''}" data-day="${k}" ${n?`style="background:color-mix(in srgb,var(--accent) ${pct}%,var(--surface-2))"`:''} aria-label="${d} : ${n} bière${n>1?'s':''}">${d}${n>1?`<span class="n">${n}</span>`:''}</button>`}
+  const now=new Date(),isNow=now.getFullYear()===y&&now.getMonth()===mo,lm=last?last.slice(0,7):'',isLast=lm===`${y}-${pad(mo+1)}`;
+  $('#cal').innerHTML=`<div class="cal">${h}</div><div class="calfoot"><p class="muted">Ce mois-ci : <b class="num" style="color:var(--fg)">${monthN}</b> bière${monthN>1?'s':''}</p>
+    ${(last&&!isLast)||!isNow?`<div class="calbtns">${last&&!isLast?`<button type="button" class="btn ghost" id="calLast">Dernière bière</button>`:''}${!isNow?`<button type="button" class="btn ghost" id="calNow">Aujourd'hui</button>`:''}</div>`:''}</div>`;
+  $('#cal').tabIndex=0;$('#cal').setAttribute('aria-label','Calendrier : flèches gauche et droite pour changer de mois');
+  $('#calLast')&&($('#calLast').onclick=()=>calGo(new Date(last+'T00:00')));$('#calNow')&&($('#calNow').onclick=()=>calGo(new Date()));
   $$('#cal [data-day]').forEach(b=>b.onclick=()=>{S.calDay=S.calDay===b.dataset.day?null:b.dataset.day;drawCal()});
   const list=S.calDay?S.beers.filter(b=>b.date===S.calDay):[];
   $('#calDay').innerHTML=S.calDay?`<div class="daylist"><div class="eyebrow">${esc(fmtDate(S.calDay))}</div>${list.length?list.map(rowHTML).join(''):'<p class="muted" style="margin:0">Aucune bière ce jour-là.</p>'}</div>`:''}
