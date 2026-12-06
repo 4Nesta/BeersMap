@@ -155,7 +155,7 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 .sheet-bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 .sheet-bar .wrap{display:flex;align-items:center;gap:6px;padding-block:8px}
 .sheet-bar h2{font-size:17px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.sheet-body{max-width:760px;padding-block:18px;display:grid;gap:18px}
+.sheet-body{max-width:760px;padding-block:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 
 /* detail */
 .gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;min-width:0}
@@ -1054,9 +1054,11 @@ function drawTiles(svg,v){const NS='http://www.w3.org/2000/svg',root=svg.querySe
   if((tx1-tx0+1)*(ty1-ty0+1)>150)return;
   const want=new Set();
   for(let x=tx0;x<=tx1;x++)for(let y=ty0;y<=ty1;y++){const k=x+'_'+y;want.add(k);if(grp.querySelector(`[data-k="${k}"]`))continue;
-    const im=document.createElementNS(NS,'image');im.dataset.k=k;im.setAttribute('x',x*tu);im.setAttribute('y',y*tu);im.setAttribute('width',tu*1.004);im.setAttribute('height',tu*1.004);im.setAttribute('preserveAspectRatio','none');im.setAttribute('opacity','0');
+    const im=document.createElementNS(NS,'image');im.dataset.k=k;im._x=x*tu;im._y=y*tu;im._tu=tu;im.setAttribute('preserveAspectRatio','none');im.setAttribute('opacity','0');
     im.onload=()=>{im.setAttribute('opacity','1');TL.ok++};im.onerror=()=>{TL.err++;if(TL.err>=4&&TL.ok===0)tilesToVector()};
     im.setAttribute('href',TILEURL(zi,x,y));grp.appendChild(im)}
+  /* positions en pixels (évite la perte de précision des coordonnées géographiques à fort zoom) */
+  root.querySelectorAll('image').forEach(im=>{const sz=im._tu/v.s;im.setAttribute('x',((im._x-v.x0)/v.s).toFixed(2));im.setAttribute('y',((im._y-v.y0)/v.s).toFixed(2));im.setAttribute('width',(sz+1).toFixed(2));im.setAttribute('height',(sz+1).toFixed(2))});
   if(grp.childElementCount>220)[...grp.children].forEach(c=>{if(!want.has(c.dataset.k))c.remove()});
   clearTimeout(tileTimer);tileTimer=setTimeout(()=>{root.querySelectorAll('g').forEach(g=>{if(+g.dataset.z!==zi)g.remove()})},900)}
 const FALLBACK={W:360,H:180,items:[],proj:(la,lo)=>[lo+180,90-la]};
@@ -1097,7 +1099,7 @@ function fitMap(){const g=MAP.geo,P=mapPoints().map(p=>g.proj(p.la,p.lo));
   const w=Math.max(spanW,spanH*cw/ch);MAP.k=Math.max(1,Math.min(g.maxK||200,g.W/w));MAP.cx=(bx[0]+bx[1])/2;MAP.cy=(by[0]+by[1])/2;clampMap()}
 function clampMap(){const g=MAP.geo;MAP.k=Math.max(1,Math.min(g.maxK||200,MAP.k));MAP.cx=Math.max(0,Math.min(g.W,MAP.cx));MAP.cy=Math.max(0,Math.min(g.H,MAP.cy))}
 function initMap(){fitMap();drawMap();drawSel()}
-function drawMap(){const svg=$('#mapSvg');if(!svg)return;const g=MAP.geo,v=mapView();svg.setAttribute('viewBox',`${v.x0} ${v.y0} ${v.w} ${v.h}`);
+function drawMap(){const svg=$('#mapSvg');if(!svg)return;const g=MAP.geo,v=mapView();svg.setAttribute('viewBox',g.tiles?`0 0 ${v.cw} ${v.ch}`:`${v.x0} ${v.y0} ${v.w} ${v.h}`);
   if(!svg._base||svg._geo!==g){svg._geo=g;const have=new Set(S.beers.map(b=>(b.country||'').toUpperCase().split('_')[0]));
     if(g.tiles){svg.innerHTML='<g id="mapTiles"></g>';svg._base=true}else{
     let h='';if(g.items.length)h+=g.items.map(i=>`<path class="country ${have.has(i.code)?'has':''}" d="${i.path}"><title>${esc(countryName(i.code))}</title></path>`).join('');
@@ -1180,7 +1182,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 1.0 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.6 · fonctionne hors ligne, sans compte</p>
   </div>`;
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
