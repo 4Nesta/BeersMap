@@ -780,6 +780,8 @@ $('#viewer').addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.chan
 let ED=null;
 function distinct(key,defs=[]){const m=new Map();defs.forEach(d=>m.set(norm(d),d));S.beers.forEach(b=>{const v=b[key];if(v&&String(v).trim())m.set(norm(v).trim(),String(v).trim())});return[...m.values()].sort((a,b)=>a.localeCompare(b,'fr'))}
 const dl=(id,arr)=>`<datalist id="${id}">${arr.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`;
+/* contenance : un nombre seul (33, 33,5, 33cl) devient « 33 cl » */
+const sizeCl=t=>{const v=String(t==null?'':t).trim();const m=v.match(/^(\d+(?:[.,]\d+)?)\s*(?:cl)?$/i);return m?m[1].replace('.',',')+' cl':v};
 function openEditor(b,newPhotos=[]){
   const isNew=!b;const v=b?{...b}:{name:'',rating:null,style:'',brewery:'',country:S.settings.country||'',place:'',date:today(),size:'',abv:null,ibu:null,ebc:null,blg:null,price:null,currency:S.settings.currency||'EUR',notes:''};
   ED={id:b?.id||null,dupOk:new Set(),orig:b,photos:[...(b?.photos||[]),...newPhotos].slice(0,4),rating:v.rating,dirty:newPhotos.length>0};
@@ -800,7 +802,7 @@ function openEditor(b,newPhotos=[]){
       ${show('place')?`<div class="f"><label for="e_place">Lieu de dégustation</label><input id="e_place" name="place" list="dlPlace" value="${esc(v.place)}" autocomplete="off" placeholder="Bar, cave, ville…"></div>`:''}
       <div class="f wide"><label for="e_geo">Position GPS (latitude, longitude)</label><div class="geo"><input id="e_geo" name="geo" inputmode="text" value="${esc(geoText(v))}" autocomplete="off" placeholder="48.85661, 2.35222"><a class="btn" id="geoLink" target="_blank" rel="noopener" hidden>Voir sur la carte ${ic('ext')}</a><button type="button" class="btn" id="geoHere" data-e="geohere">${ic('pin')} Ma position</button><button type="button" class="btn ghost" data-e="geoclear">Effacer</button></div><span class="hint" id="geoHint"></span></div>
       ${show('date')?`<div class="f"><label for="e_date">Date de dégustation</label><input id="e_date" name="date" type="date" value="${esc(v.date||'')}" max="${today()}"></div>`:''}
-      ${show('size')?`<div class="f"><label for="e_size">Contenance</label><input id="e_size" name="size" list="dlSize" value="${esc(v.size)}" autocomplete="off" placeholder="33 cl"></div>`:''}
+      ${show('size')?`<div class="f"><label for="e_size">Contenance</label><input id="e_size" name="size" list="dlSize" value="${esc(v.size)}" autocomplete="off" placeholder="33 cl" inputmode="text" onblur="this.value=sizeCl(this.value)"></div>`:''}
       ${show('abv')?`<div class="f"><label for="e_abv">Alcool</label><div class="unit"><input id="e_abv" name="abv" inputmode="decimal" value="${val(v.abv)}" placeholder="5,5"><span>% vol.</span></div></div>`:''}
       ${show('ibu')?`<div class="f"><label for="e_ibu">Amertume</label><div class="unit"><input id="e_ibu" name="ibu" inputmode="numeric" value="${val(v.ibu)}" placeholder="35"><span>IBU</span></div></div>`:''}
       ${show('blg')?`<div class="f"><label for="e_blg">Extrait</label><div class="unit"><input id="e_blg" name="blg" inputmode="decimal" value="${val(v.blg)}" placeholder="12"><span>°BLG</span></div></div>`:''}
@@ -898,7 +900,7 @@ async function saveEditor(){
   const b={...base,name,
     rating:$('#e_rating')?ED.rating:keep('rating',undefined),
     style:keep('style',g('e_style')),brewery:keep('brewery',g('e_brewery')),country:keep('country',country),place:keep('place',g('e_place')),
-    date:keep('date',g('e_date')),size:keep('size',g('e_size')),
+    date:keep('date',g('e_date')),size:keep('size',sizeCl(g('e_size'))),
     abv:$('#e_abv')?toNum(g('e_abv')):keep('abv'),ibu:$('#e_ibu')?toNum(g('e_ibu')):keep('ibu'),blg:$('#e_blg')?toNum(g('e_blg')):keep('blg'),
     ebc:$('#e_ebc')?toNum(g('e_ebc')):keep('ebc'),price:$('#e_price')?toNum(g('e_price')):keep('price'),currency:keep('currency',g('e_cur')),
     notes:keep('notes',$('#e_notes')?$('#e_notes').value.trim():undefined),photos:ED.photos,crops:ED.crops.slice(0,ED.photos.length),lat:geo?geo.lat:null,lng:geo?geo.lng:null,updated:Date.now()};
@@ -1182,7 +1184,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.6 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 1.0 · fonctionne hors ligne, sans compte</p>
   </div>`;
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
@@ -1219,11 +1221,13 @@ async function exportJSON(){if(!S.beers.length){toast('Rien à sauvegarder pour 
   const json=JSON.stringify({app:'carnet-houblon',format:1,exported:new Date().toISOString(),settings:S.settings,beers});
   const chk=verifyBackup(json,S.beers);if(!chk.ok){toast('Vérification échouée : '+chk.msg+'. La sauvegarde n\'a pas été proposée, réessaie ou contacte-moi.');return}
   if(await offer(`beersmap-${stamp()}.json`,new Blob([json]))){S.lastBackup=Date.now();await metaSet('lastBackup',S.lastBackup).catch(()=>{});toast(`${chk.beers} bière${chk.beers>1?'s':''} et ${chk.photos} photo${chk.photos>1?'s':''} vérifiées`,'Sauvegarde exportée');if(route()==='reglages')renderSettings()}}
+/* CSV en UTF-16 avec BOM : Excel (toutes versions/langues) lit ainsi les accents ET la ligne sep=; */
+const csvBlob=t=>{const u=new Uint16Array(t.length+1);u[0]=0xFEFF;for(let i=0;i<t.length;i++)u[i+1]=t.charCodeAt(i);return new Blob([u],{type:'text/csv;charset=utf-16le'})};
 async function exportCSV(){if(!S.beers.length){toast('Rien à exporter pour le moment');return}
   const cols=[['name','Nom'],['brewery','Brasserie'],['style','Style'],['country','Pays d\'origine'],['place','Lieu de dégustation'],['lat','Latitude'],['lng','Longitude'],['date','Date'],['rating','Note'],['size','Contenance'],['abv','Alcool %'],['ibu','IBU'],['ebc','EBC'],['blg','°BLG'],['price','Prix'],['currency','Devise'],['notes','Notes']];
   const cell=v=>{v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[cols.map(c=>c[1]).join(';'),...sorted(S.beers).map(b=>cols.map(([k])=>cell(k==='country'?countryName(b[k]):(typeof b[k]==='number'?String(b[k]).replace('.',','):b[k]))).join(';'))];
-  if(await offer(`beersmap-${stamp()}.csv`,'﻿'+rows.join('\r\n')))toast('Tableur exporté')}
+  if(await offer(`beersmap-${stamp()}.csv`,csvBlob('sep=;\r\n'+rows.join('\r\n'))))toast('Tableur exporté')}
 $('#importFile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
   const sets=[];
   for(const f of files){let data;try{data=JSON.parse(await f.text())}catch(err){toast(`« ${f.name} » n'est pas une sauvegarde lisible.`);return}
