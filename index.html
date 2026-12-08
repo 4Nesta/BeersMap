@@ -84,6 +84,10 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 
 /* collection toolbar */
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:700 12px var(--body);margin-left:4px}
+.filters{display:grid;gap:14px}.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.fgrid select.sel{width:100%;padding:10px 12px}
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.fq{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px}.chipb[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--surface-2)}
 .toolbar .count{margin-right:auto;font-family:var(--display);font-size:20px;font-weight:800}
 .toolbar .count small{font:500 13px var(--body);color:var(--muted);margin-left:6px}
 .seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px}
@@ -199,6 +203,7 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 @media (hover:none) and (pointer:coarse){input,select,textarea{font-size:16px!important}}
 html,body{overflow-x:hidden}
 .f textarea{min-height:110px;resize:vertical}
+.pack{display:flex;flex-wrap:wrap;gap:8px}.pack label.ck{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-size:15px;color:var(--fg);font-weight:500;letter-spacing:0}.pack label.ck:has(input:checked){border-color:var(--accent);color:var(--accent)}.pack input{width:auto;accent-color:var(--accent);margin:0}
 .unit{display:flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding-right:12px}
 .unit input{border:0;background:none}
 .geo{display:flex;gap:8px;flex-wrap:wrap}.geo input{flex:1 1 180px;min-width:0}.hint{font-size:12.5px;color:var(--muted)}.hint.err{color:var(--danger)}
@@ -468,7 +473,7 @@ const metaGet=k=>store.db?tx('meta','readonly',s=>s.get(k)):Promise.resolve(stor
 const metaSet=(k,v)=>store.db?tx('meta','readwrite',s=>s.put(v,k)):(store.mem.meta.set(k,v),Promise.resolve());
 
 /* ---------- state ---------- */
-const S={beers:[],settings:{country:'FR',currency:'EUR',quality:'mid',theme:'system',hidden:[],view:'list',sort:'date-desc'},q:'',lastBackup:null,installed:null,calMonth:null,calDay:null,calPick:false,calYear:null,demoChecked:false};
+const S={beers:[],settings:{country:'FR',currency:'EUR',quality:'mid',theme:'system',hidden:[],view:'list',sort:'date-desc'},q:'',f:{},fOpen:false,lastBackup:null,installed:null,calMonth:null,calDay:null,calPick:false,calYear:null,demoChecked:false};
 const urls=new WeakMap();
 const urlOf=b=>{if(!(b instanceof Blob))return'';let u=urls.get(b);if(!u){u=URL.createObjectURL(b);urls.set(b,u)}return u};
 
@@ -521,9 +526,49 @@ function sorted(list){const s=S.settings.sort,a=[...list];
   else if(s==='rating-desc')a.sort((x,y)=>(y.rating??-1)-(x.rating??-1)||byDate(y,x));
   else if(s==='rating-asc')a.sort((x,y)=>(x.rating??99)-(y.rating??99)||byDate(y,x));
   else if(s==='abv-desc')a.sort((x,y)=>(y.abv??-1)-(x.abv??-1));
+  else if(s==='abv-asc')a.sort((x,y)=>(x.abv??999)-(y.abv??999));
+  else if(s==='brewery')a.sort((x,y)=>(x.brewery||'￿').localeCompare(y.brewery||'￿','fr')||x.name.localeCompare(y.name,'fr'));
+  else if(s==='style')a.sort((x,y)=>(x.style||'￿').localeCompare(y.style||'￿','fr')||x.name.localeCompare(y.name,'fr'));
+  else if(s==='country')a.sort((x,y)=>(x.country?countryName(x.country):'￿').localeCompare(y.country?countryName(y.country):'￿','fr')||x.name.localeCompare(y.name,'fr'));
+  else if(s==='price-desc')a.sort((x,y)=>(y.price??-1)-(x.price??-1));
   return a}
-function filtered(){const q=norm(S.q).trim();if(!q)return S.beers;const words=q.split(/\s+/);
-  return S.beers.filter(b=>{const hay=norm([b.name,b.brewery,b.style,countryName(b.country),b.place,b.notes,b.size].join(' '));return words.every(w=>hay.includes(w))})}
+const FKEYS=['country','style','brewery','rating','size','pack','from','to'];
+const fActive=()=>FKEYS.filter(k=>S.f[k]).length;
+const sizeKey=b=>norm(b.size).replace(/\s+/g,'');
+function passF(b,skip){const f=S.f;
+  if(skip!=='country'&&f.country&&(b.country||'').toUpperCase()!==f.country)return false;
+  if(skip!=='style'&&f.style&&norm(b.style).trim()!==f.style)return false;
+  if(skip!=='brewery'&&f.brewery&&norm(b.brewery).trim()!==f.brewery)return false;
+  if(skip!=='rating'&&f.rating){if(f.rating==='none'){if(b.rating!=null)return false}else if(b.rating==null||b.rating<+f.rating)return false}
+  if(skip!=='size'&&f.size){const k=sizeKey(b);if(f.size==='_none'?!!k:k!==f.size)return false}
+  if(skip!=='pack'&&f.pack){const k=packOf(b);if(f.pack==='_none'?!!k:k!==f.pack)return false}
+  if(f.from&&(!b.date||b.date<f.from))return false;
+  if(f.to&&(!b.date||b.date>f.to))return false;
+  return true}
+function filtered(){const q=norm(S.q).trim();const words=q?q.split(/\s+/):[];
+  return S.beers.filter(b=>{if(!passF(b))return false;if(!words.length)return true;const hay=norm([b.name,b.brewery,b.style,countryName(b.country),b.place,b.notes,b.size].join(' '));return words.every(w=>hay.includes(w))})}
+/* options d'un filtre : valeurs présentes dans la collection, avec le nombre de bières (compte tenu des AUTRES filtres) */
+function fOptions(k){const m=new Map(),keyOf={country:b=>(b.country||'').toUpperCase(),style:b=>norm(b.style).trim(),brewery:b=>norm(b.brewery).trim(),size:b=>sizeKey(b)}[k];
+  const lab={country:b=>countryName(b.country),style:b=>String(b.style||'').trim(),brewery:b=>String(b.brewery||'').trim(),size:b=>String(b.size||'').trim()}[k];
+  S.beers.forEach(b=>{const key=keyOf(b);if(!key)return;const e=m.get(key)||{key,label:lab(b),n:0};if(passF(b,k))e.n++;m.set(key,e)});
+  return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}))}
+function filtersHTML(){const f=S.f,opt=(k,all)=>`<option value="">${all}</option>`+fOptions(k).map(o=>`<option value="${esc(o.key)}" ${f[k]===o.key?'selected':''}>${esc(o.label)} (${o.n})</option>`).join('');
+  const nb=(k,fn)=>S.beers.filter(b=>passF(b,k)&&fn(b)).length;
+  const sel=(id,label,inner)=>`<div class="f"><label for="${id}">${label}</label><select class="sel" id="${id}" data-f="${id.slice(2)}">${inner}</select></div>`;
+  const hasNoSize=S.beers.some(b=>!sizeKey(b)),pkOpts=[['pression','Pression'],['bouteille','Bouteille'],['canette','Canette'],['_none','Non précisé']];
+  return `<section class="panel filters" id="fPanel" aria-label="Filtres">
+    <div class="fgrid">
+      ${sel('f_country','Pays',opt('country','Tous les pays'))}
+      ${sel('f_style','Style',opt('style','Tous les styles'))}
+      ${sel('f_brewery','Brasserie',opt('brewery','Toutes les brasseries'))}
+      ${sel('f_rating','Note',`<option value="">Toutes</option>${[5,4,3,2,1].map(r=>`<option value="${r}" ${f.rating==r?'selected':''}>${r===5?'5 ★ seulement':r+' ★ et plus'}</option>`).join('')}<option value="none" ${f.rating==='none'?'selected':''}>Non notées</option>`)}
+      ${sel('f_size','Contenance',opt('size','Toutes')+(hasNoSize?`<option value="_none" ${f.size==='_none'?'selected':''}>Non précisée</option>`:''))}
+      ${sel('f_pack','Conditionnement',`<option value="">Tous</option>`+pkOpts.map(([k,l])=>`<option value="${k}" ${f.pack===k?'selected':''}>${l} (${nb('pack',b=>k==='_none'?!packOf(b):packOf(b)===k)})</option>`).join(''))}
+      <div class="f"><label for="f_from">Dégustée depuis le</label><input type="date" id="f_from" data-f="from" value="${esc(f.from||'')}"></div>
+      <div class="f"><label for="f_to">Jusqu'au</label><input type="date" id="f_to" data-f="to" value="${esc(f.to||'')}"></div>
+    </div>
+    <div class="fbar"><div class="fq" id="fYear" role="group" aria-label="Raccourcis de période">${(()=>{const ys=[...new Set(S.beers.map(b=>(b.date||'').slice(0,4)).filter(Boolean))].sort().reverse().slice(0,6);return ys.map(y=>`<button type="button" class="chipb" data-fy="${y}" aria-pressed="${f.from===y+'-01-01'&&f.to===y+'-12-31'}">${y}</button>`).join('')})()}</div>
+    <button type="button" class="btn ghost" data-act="fclear" ${fActive()?'':'disabled'}>Réinitialiser les filtres</button></div></section>`}
 async function makeThumb(blob,r){let src;try{src=await createImageBitmap(blob)}catch(e){src=await loadImg(urlOf(blob))}
   const nw=src.width||src.naturalWidth,nh=src.height||src.naturalHeight,sx=Math.round(r.x*nw),sy=Math.round(r.y*nh),sw=Math.max(1,Math.min(nw-sx,Math.round(r.w*nw))),sh=Math.max(1,Math.min(nh-sy,Math.round(r.h*nh)));
   const sc=Math.min(1,520/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*sc));c.height=Math.max(1,Math.round(sh*sc));
@@ -537,27 +582,32 @@ const demoTag=b=>b.demo?'<span class="tag-demo">exemple</span>':'';
 function rowHTML(b){return `<button class="row" data-open="${esc(b.id)}">${thumbHTML(b)}<div class="meta"><h3>${esc(b.name)}</h3><div class="sub">${esc(subOf(b))||'&nbsp;'}</div><div class="sub">${flag(b.country)} ${esc(countryName(b.country))}${b.abv!=null?` · <span class="num">${fmtNum(b.abv)} %</span>`:''}</div></div><div class="side">${demoTag(b)}${starsHTML(b.rating)}<span>${b.date?new Date(b.date+'T00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div></button>`}
 function cardHTML(b){return `<button class="card" data-open="${esc(b.id)}">${thumbHTML(b)}<div class="info"><h3>${esc(b.name)}</h3><div class="sub">${esc(b.brewery||b.style||countryName(b.country))||'&nbsp;'}</div>${starsHTML(b.rating)}</div></button>`}
 function renderCollection(){
-  const list=sorted(filtered()),v=S.settings.view,demoN=S.beers.filter(b=>b.demo).length;
+  const list=sorted(filtered()),v=S.settings.view,demoN=S.beers.filter(b=>b.demo).length,fa=fActive(),narrowed=!!S.q.trim()||fa>0;
   let body;
   if(!S.beers.length) body=`<div class="empty">${glassSVG(30)}<h2>Ta collection est vide</h2><p class="fact">Il existe plus de 50 000 bières différentes dans le monde. Mieux vaut commencer maintenant si tu veux toutes les goûter.</p><button class="btn primary" data-act="add">${ic('plus')} Ajouter ma première bière</button><p class="fact"><b>Le saviez-vous ?</b> ${esc(fact())}</p></div>`;
-  else if(!list.length) body=`<div class="empty"><h2>Aucune bière ne correspond</h2><p class="muted">La recherche porte sur le nom, la brasserie, le style, le pays, le lieu et les notes.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${S.q.trim().length>=2?`<button class="btn primary" data-act="addq">${ic('plus')} Ajouter « ${esc(S.q.trim())} »</button>`:''}<button class="btn" data-act="clearq">Effacer la recherche</button></div></div>`;
+  else if(!list.length) body=`<div class="empty"><h2>Aucune bière ne correspond</h2><p class="muted">${fa?'Aucune bière ne correspond à ces filtres.':'La recherche porte sur le nom, la brasserie, le style, le pays, le lieu et les notes.'}</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${fa?`<button class="btn primary" data-act="fclear">Réinitialiser les filtres</button>`:''}${S.q.trim().length>=2?`<button class="btn primary" data-act="addq">${ic('plus')} Ajouter « ${esc(S.q.trim())} »</button>`:''}${S.q.trim()?`<button class="btn" data-act="clearq">Effacer la recherche</button>`:''}</div></div>`;
   else if(v==='list') body=`<div class="list">${list.map(rowHTML).join('')}</div>`;
   else body=`<div class="grid ${v==='compact'?'compact':''}">${list.map(cardHTML).join('')}</div>`;
   $('#main').innerHTML=`<div class="view">
     ${demoN?`<div class="banner"><p><b>${demoN} bières d'exemple</b> sont affichées pour te montrer l'application. Elles disparaîtront dès que tu les effaces.</p><button class="btn" data-act="cleardemo">Effacer les exemples</button></div>`:''}
-    ${S.beers.length?`<div class="toolbar"><div class="count num">${list.length}<small>${S.q?'résultat'+(list.length>1?'s':''):'bière'+(list.length>1?'s':'')}</small></div>
-      <select class="sel" id="sort" aria-label="Trier">${[['date-desc','Date (récentes)'],['date-asc','Date (anciennes)'],['name','Nom (A-Z)'],['rating-desc','Note (5 → 0)'],['rating-asc','Note (0 → 5)'],['abv-desc','Alcool (fort → léger)']].map(([k,l])=>`<option value="${k}" ${S.settings.sort===k?'selected':''}>${l}</option>`).join('')}</select>
+    ${S.beers.length?`<div class="toolbar"><div class="count num">${list.length}<small>${narrowed?`résultat${list.length>1?'s':''} sur ${S.beers.length}`:'bière'+(list.length>1?'s':'')}</small></div>
+      <button class="btn ${S.fOpen||fa?'':'ghost'}" id="fBtn" aria-expanded="${S.fOpen}" aria-controls="fPanel" style="${fa?'border-color:var(--accent);color:var(--accent)':''}">${ic('sliders')} Filtres${fa?` <span class="fbadge">${fa}</span>`:''}</button>
+      <select class="sel" id="sort" aria-label="Trier">${[['date-desc','Date (récentes)'],['date-asc','Date (anciennes)'],['name','Nom (A-Z)'],['rating-desc','Note (5 → 0)'],['rating-asc','Note (0 → 5)'],['abv-desc','Alcool (fort → léger)'],['abv-asc','Alcool (léger → fort)'],['brewery','Brasserie (A-Z)'],['style','Style (A-Z)'],['country','Pays (A-Z)'],['price-desc','Prix (cher → bon marché)']].map(([k,l])=>`<option value="${k}" ${S.settings.sort===k?'selected':''}>${l}</option>`).join('')}</select>
       <div class="seg" role="group" aria-label="Affichage">${[['list','Liste','list'],['grid','Grille','grid'],['compact','Grille compacte','compact']].map(([k,l,i])=>`<button class="iconbtn" data-view="${k}" aria-pressed="${v===k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div></div>`:''}
+    ${S.beers.length&&S.fOpen?filtersHTML():''}
     ${S.q.trim().length>=2&&list.length?`<p class="dupnote muted">Déjà dans ta collection : ${list.length} bière${list.length>1?'s':''} correspond${list.length>1?'ent':''} à « ${esc(S.q.trim())} ». <button class="btn ghost" data-act="addq" style="padding:4px 10px;font-size:13px">Ajouter quand même</button></p>`:''}
     ${body}</div>`;
   const so=$('#sort');if(so)so.onchange=()=>{S.settings.sort=so.value;saveSettings();renderCollection()};
+  const fb=$('#fBtn');if(fb)fb.onclick=()=>{S.fOpen=!S.fOpen;renderCollection();if(S.fOpen)$('#fPanel')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  $$('#fPanel [data-f]').forEach(el=>el.onchange=()=>{const k=el.dataset.f;if(el.value)S.f[k]=el.value;else delete S.f[k];renderCollection()});
+  $$('#fPanel [data-fy]').forEach(b=>b.onclick=()=>{const y=b.dataset.fy;if(S.f.from===y+'-01-01'&&S.f.to===y+'-12-31'){delete S.f.from;delete S.f.to}else{S.f.from=y+'-01-01';S.f.to=y+'-12-31'}renderCollection()});
 }
 $('#q').addEventListener('input',e=>{S.q=e.target.value;$('#qClear').hidden=!S.q;renderCollection()});
 $('#qClear').addEventListener('click',()=>{S.q='';const q=$('#q');q.value='';$('#qClear').hidden=true;renderCollection();q.focus()});
 
 
 /* ---------- doublons ---------- */
-const DUP_STOP=new Set('biere bieres brasserie brasseries brewery brewing brouwerij la le les de du des the and et d l co company'.split(' '));
+const DUP_STOP=new Set('pression biere bieres brasserie brasseries brewery brewing brouwerij la le les de du des the and et d l co company'.split(' '));
 const dupTok=t=>norm(t).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(x=>x&&!DUP_STOP.has(x));
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
@@ -678,6 +728,7 @@ document.addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='add')openEditor(null);
   else if(act==='addq'){const q=S.q.trim();openEditor(null);const n=$('#e_name');if(n){n.value=q;ED.dirty=true;updDup()}}
+  else if(act==='fclear'){S.f={};renderCollection()}
   else if(act==='clearq'){S.q='';$('#q').value='';$('#qClear').hidden=true;renderCollection()}
   else if(act==='cleardemo'){const ok=await ask({title:'Effacer les exemples ?',text:'Les bières marquées « exemple » seront supprimées. Tes propres bières ne sont pas touchées.',ok:'Effacer'});if(ok)clearDemo()}
 });
@@ -725,7 +776,7 @@ function closeSheets(){$('#dups').hidden=true;$('#detail').hidden=true;$('#edito
 function openDetail(id){const b=S.beers.find(x=>x.id===id);if(!b)return;CUR=id;const el=$('#detail');
   const ph=b.photos||[];const hid=new Set(S.settings.hidden);
   const fact=(k,label,val)=>val!==''&&val!=null&&!hid.has(k)?`<div><dt>${label}</dt><dd>${val}</dd></div>`:'';
-  const facts=[fact('style','Style',esc(b.style)),fact('brewery','Brasserie',esc(b.brewery)),fact('country','Pays d\'origine',b.country?`${flag(b.country)} ${esc(countryName(b.country))}`:''),fact('place','Lieu de dégustation',esc(b.place)),fact('date','Date',esc(fmtDate(b.date))),(b.lat!=null&&b.lng!=null?`<div><dt>Position GPS</dt><dd><a href="${osmUrl(b.lat,b.lng)}" target="_blank" rel="noopener" class="num" style="color:var(--accent)">${esc(geoText(b))}</a></dd></div>`:''),fact('size','Contenance',esc(b.size)),
+  const facts=[fact('style','Style',esc(b.style)),fact('brewery','Brasserie',esc(b.brewery)),fact('country','Pays d\'origine',b.country?`${flag(b.country)} ${esc(countryName(b.country))}`:''),fact('place','Lieu de dégustation',esc(b.place)),fact('date','Date',esc(fmtDate(b.date))),(b.lat!=null&&b.lng!=null?`<div><dt>Position GPS</dt><dd><a href="${osmUrl(b.lat,b.lng)}" target="_blank" rel="noopener" class="num" style="color:var(--accent)">${esc(geoText(b))}</a></dd></div>`:''),fact('size','Contenance',esc(b.size)),fact('pack','Conditionnement',esc(PACKL[packOf(b)]||'')),
     fact('abv','Alcool',b.abv!=null?`<span class="num">${fmtNum(b.abv)} % vol.</span>`:''),fact('ibu','Amertume',b.ibu!=null?`<span class="num">${fmtNum(b.ibu,0)} IBU</span>`:''),
     fact('ebc','Couleur',b.ebc!=null?`<span class="swatch" style="background:${ebcColor(b.ebc)}"></span><span class="num">${fmtNum(b.ebc,0)} EBC · ${fmtNum(b.ebc*0.508,0)} SRM</span>`:''),
     fact('blg','Extrait',b.blg!=null?`<span class="num">${fmtNum(b.blg)} °BLG</span>`:''),fact('price','Prix',b.price!=null?`<span class="num">${Number(b.price).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})} ${esc(b.currency||'')}</span>`:'')].join('');
@@ -784,6 +835,7 @@ const dl=(id,arr)=>`<datalist id="${id}">${arr.map(v=>`<option value="${esc(v)}"
 const sizeCl=t=>{const v=String(t==null?'':t).trim();const m=v.match(/^(\d+(?:[.,]\d+)?)\s*(?:cl)?$/i);return m?m[1].replace('.',',')+' cl':v};
 function openEditor(b,newPhotos=[]){
   const isNew=!b;const v=b?{...b}:{name:'',rating:null,style:'',brewery:'',country:S.settings.country||'',place:'',date:today(),size:'',abv:null,ibu:null,ebc:null,blg:null,price:null,currency:S.settings.currency||'EUR',notes:''};
+  const PRES=/\s*-\s*pression\s*$/i;if(b&&PRES.test(v.name||'')){v.name=v.name.replace(PRES,'').trim();v.pack='pression'}
   ED={id:b?.id||null,dupOk:new Set(),orig:b,photos:[...(b?.photos||[]),...newPhotos].slice(0,4),rating:v.rating,dirty:newPhotos.length>0};
   ED.crops=ED.photos.map((_,i)=>(b&&b.crops&&b.crops[i])||null);
   const hid=new Set(S.settings.hidden);const show=k=>!hid.has(k);
@@ -803,6 +855,7 @@ function openEditor(b,newPhotos=[]){
       <div class="f wide"><label for="e_geo">Position GPS (latitude, longitude)</label><div class="geo"><input id="e_geo" name="geo" inputmode="text" value="${esc(geoText(v))}" autocomplete="off" placeholder="48.85661, 2.35222"><a class="btn" id="geoLink" target="_blank" rel="noopener" hidden>Voir sur la carte ${ic('ext')}</a><button type="button" class="btn" id="geoHere" data-e="geohere">${ic('pin')} Ma position</button><button type="button" class="btn ghost" data-e="geoclear">Effacer</button></div><span class="hint" id="geoHint"></span></div>
       ${show('date')?`<div class="f"><label for="e_date">Date de dégustation</label><input id="e_date" name="date" type="date" value="${esc(v.date||'')}" max="${today()}"></div>`:''}
       ${show('size')?`<div class="f"><label for="e_size">Contenance</label><input id="e_size" name="size" list="dlSize" value="${esc(v.size)}" autocomplete="off" placeholder="33 cl" inputmode="text" onblur="this.value=sizeCl(this.value)"></div>`:''}
+      <div class="f wide"><label id="packL">Conditionnement</label><div class="pack" role="group" aria-labelledby="packL">${[['pression','Pression'],['bouteille','Bouteille'],['canette','Canette']].map(([k,l])=>`<label class="ck"><input type="checkbox" name="pack" value="${k}" ${v.pack===k?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
       ${show('abv')?`<div class="f"><label for="e_abv">Alcool</label><div class="unit"><input id="e_abv" name="abv" inputmode="decimal" value="${val(v.abv)}" placeholder="5,5"><span>% vol.</span></div></div>`:''}
       ${show('ibu')?`<div class="f"><label for="e_ibu">Amertume</label><div class="unit"><input id="e_ibu" name="ibu" inputmode="numeric" value="${val(v.ibu)}" placeholder="35"><span>IBU</span></div></div>`:''}
       ${show('blg')?`<div class="f"><label for="e_blg">Extrait</label><div class="unit"><input id="e_blg" name="blg" inputmode="decimal" value="${val(v.blg)}" placeholder="12"><span>°BLG</span></div></div>`:''}
@@ -890,14 +943,17 @@ function applyCrop(){const{i,r}=CR;const q=v=>+Math.max(0,Math.min(1,v)).toFixed
   if(ED){ED.crops[i]=full?null:{x:q(r.x),y:q(r.y),w:q(r.w),h:q(r.h)};ED.dirty=true;drawEdPhotos()}closeCrop();toast(full?'Cadrage retiré':'Cadrage enregistré pour la collection')}
 async function tryCloseEditor(){if(ED?.dirty&&!(await ask({title:'Quitter sans enregistrer ?',text:'Les modifications de cette fiche seront perdues.',ok:'Quitter',cancel:'Continuer la saisie',danger:true})))return;
   $('#editor').hidden=true;ED=null;lockScroll()}
+/* conditionnement : une seule case à la fois (décocher = non précisé) */
+document.addEventListener('change',e=>{const c=e.target;if(c&&c.matches&&c.matches('input[name=pack]')&&c.checked)document.querySelectorAll('input[name=pack]').forEach(o=>{if(o!==c)o.checked=false;});if(c&&c.matches&&c.matches('input[name=pack]')&&typeof updDup==='function')updDup()});
 async function saveEditor(){
   const g=id=>{const el=$('#'+id);return el?el.value.trim():undefined};
   const geoRaw=g('e_geo'),geo=parseGeo(geoRaw);if(geoRaw&&!geo){$('#e_geo').focus();toast('Position GPS invalide : utilise le format 48.85661, 2.35222');return}
-  const name=g('e_name');if(!name){$('#nameErr').hidden=false;$('#e_name').focus();return}
+  let name=g('e_name');if(!name){$('#nameErr').hidden=false;$('#e_name').focus();return}
+  const pack=($('#edForm input[name=pack]:checked')||{}).value||'';name=name.replace(/\s*-\s*pression\s*$/i,'').trim()||name;if(pack==='pression')name+=' - Pression';
   const base=ED.orig?{...ED.orig}:{id:uid(),created:Date.now()};
   const keep=(k,v)=>v===undefined?(ED.orig?ED.orig[k]:null):v;
   let country=g('e_country');if(country!==undefined){const m=CBYNAME[norm(country)];country=country?(m?m.code:country):''}
-  const b={...base,name,
+  const b={...base,name,pack,
     rating:$('#e_rating')?ED.rating:keep('rating',undefined),
     style:keep('style',g('e_style')),brewery:keep('brewery',g('e_brewery')),country:keep('country',country),place:keep('place',g('e_place')),
     date:keep('date',g('e_date')),size:keep('size',sizeCl(g('e_size'))),
@@ -920,6 +976,8 @@ async function saveEditor(){
 
 /* ---------- statistics ---------- */
 function topN(key,n=5,mapName=v=>v){const m=new Map();S.beers.forEach(b=>{const v=b[key];if(v==null||String(v).trim()==='')return;const k=norm(v).trim();const e=m.get(k)||{label:mapName(String(v).trim()),code:v,n:0};e.n++;m.set(k,e)});return[...m.values()].sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'fr')).slice(0,n)}
+const PACKL={pression:'Pression',bouteille:'Bouteille',canette:'Canette'};
+const packOf=b=>b.pack&&PACKL[b.pack]?b.pack:(/\s-\s*pression\s*$/i.test(b.name||'')?'pression':'');
 function barsHTML(items,opt={}){if(!items.length)return`<p class="muted" style="margin:0">${opt.empty||'Pas encore de données.'}</p>`;const max=Math.max(...items.map(i=>i.n),1);
   return `<div class="bars">${items.map(i=>`<div class="bar"><span class="lbl" title="${esc(i.label)}">${i.pre||''}${esc(i.label)}</span><span class="trk"><span class="fill" style="width:${i.n/max*100}%;${i.color?`background:${i.color}`:''}"></span></span><span class="v">${i.n}</span></div>`).join('')}</div>`}
 function ranges(key,edges,fmt){const out=edges.map((e,i)=>({label:fmt(e,edges[i+1]),n:0,lo:e,hi:edges[i+1]}));S.beers.forEach(b=>{const v=b[key];if(v==null)return;const r=out.find(o=>v>=o.lo&&(o.hi==null||v<o.hi));if(r)r.n++});return out}
@@ -933,6 +991,7 @@ function renderStats(){
   const blg=ranges('blg',[0,10,12,14,16,20,null],(a,b)=>b==null?`${a} °BLG et +`:`${a} – ${b} °BLG`);
   const ebc=[['Blonde',0,12,8],['Dorée',12,20,16],['Ambrée',20,40,30],['Brune',40,70,55],['Noire',70,null,90]].map(([l,lo,hi,mid])=>({label:l,n:S.beers.filter(b=>b.ebc!=null&&b.ebc>=lo&&(hi==null||b.ebc<hi)).length,color:ebcColor(mid),pre:`<span class="swatch" style="background:${ebcColor(mid)}"></span>`}));
   const rdist=[5,4.5,4,3.5,3,2.5,2,1.5,1,.5,0].map(r=>({label:fmtNum(r)+' ★',n:rated.filter(b=>b.rating===r).length})).filter(x=>x.n);
+  const pk=['pression','bouteille','canette'].map(k=>({label:PACKL[k],n:S.beers.filter(b=>packOf(b)===k).length}));
   const hasAny=a=>a.some(x=>x.n);
   if(!S.calMonth){const d=S.beers.map(b=>b.date).filter(Boolean).sort().pop();const base=d?new Date(d+'T00:00'):new Date();S.calMonth=new Date(base.getFullYear(),base.getMonth(),1)}
   $('#main').innerHTML=`<div class="view">
@@ -947,6 +1006,7 @@ function renderStats(){
       <section class="panel"><div class="panel-head"><h2>Lieux</h2><span class="eyebrow">Top 5</span></div>${barsHTML(topN('place'))}</section>
       <section class="panel"><div class="panel-head"><h2>Notes</h2><span class="muted num">${rated.length} notée${rated.length>1?'s':''}</span></div>${barsHTML(rdist,{empty:'Aucune bière notée.'})}
         ${best?`<div style="display:grid;gap:8px;margin-top:16px"><div class="eyebrow">Meilleure</div>${rowHTML(best)}${worst&&worst.id!==best.id?`<div class="eyebrow">Moins appréciée</div>${rowHTML(worst)}`:''}</div>`:''}</section>
+      <section class="panel"><div class="panel-head"><h2>Conditionnement</h2><span class="eyebrow">Pression · bouteille · canette</span></div>${hasAny(pk)?barsHTML(pk):barsHTML([],{empty:'Coche Pression, Bouteille ou Canette sur une fiche pour voir la répartition.'})}</section>
       <section class="panel"><div class="panel-head"><h2>Alcool</h2><span class="eyebrow">% vol.</span></div>${hasAny(abv)?barsHTML(abv):barsHTML([],{empty:'Renseigne le taux d\'alcool pour voir la répartition.'})}</section>
       <section class="panel"><div class="panel-head"><h2>Couleur</h2><span class="eyebrow">EBC</span></div>${hasAny(ebc)?barsHTML(ebc):barsHTML([],{empty:'Renseigne la couleur EBC pour voir la répartition.'})}</section>
       <section class="panel"><div class="panel-head"><h2>Amertume</h2><span class="eyebrow">IBU</span></div>${hasAny(ibu)?barsHTML(ibu):barsHTML([],{empty:'Renseigne l\'IBU pour voir la répartition.'})}</section>
@@ -1184,7 +1244,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 1.0 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.8 · fonctionne hors ligne, sans compte</p>
   </div>`;
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
