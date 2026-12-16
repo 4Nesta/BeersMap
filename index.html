@@ -86,6 +86,9 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:700 12px var(--body);margin-left:4px}
 .filters{display:grid;gap:14px}.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.fgrid select.sel{width:100%;padding:10px 12px}
+.fgrid .f{min-width:0}.fgrid input[type=date]{display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:46px;-webkit-appearance:none;appearance:none;text-align:left;font:inherit;color:var(--fg)}
+.fgrid input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em;margin:0}
+.fgrid input[type=date]::-webkit-datetime-edit{padding:0}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.fq{display:flex;flex-wrap:wrap;gap:6px}
 .chipb{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px}.chipb[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--surface-2)}
 .toolbar .count{margin-right:auto;font-family:var(--display);font-size:20px;font-weight:800}
@@ -187,6 +190,7 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .slot{aspect-ratio:1;max-width:100%;border-radius:12px;border:1.5px dashed var(--line);background:var(--surface);display:grid;place-items:center;position:relative;overflow:hidden;color:var(--muted)}
 .slot.add{cursor:pointer}
+.kbline{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--muted)}.kbline:empty{display:none}.kbline b{color:var(--fg);font-weight:600}
 .slot.add:hover{border-color:var(--accent);color:var(--accent)}
 .slot img{width:100%;height:100%;object-fit:cover}
 .slot .tools{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-around;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:14px 2px 3px}
@@ -613,8 +617,9 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;i
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const simil=(a,b)=>(!a||!b)?0:1-lev(a,b)/Math.max(a.length,b.length);
 const subTok=(a,b)=>{const[s,l]=a.length<=b.length?[a,b]:[b,a];return s.length>0&&s.join('').length>=4&&s.every(t=>l.includes(t))};
-function dupInfo(b){return{id:b.id,b,nt:dupTok(b.name),bt:dupTok(b.brewery),ab:b.abv==null?null:+b.abv,co:b.country||''}}
+function dupInfo(b){return{id:b.id,b,pk:typeof packOf==='function'?packOf(b):'',nt:dupTok(b.name),bt:dupTok(b.brewery),ab:b.abv==null?null:+b.abv,co:b.country||''}}
 function dupLevel(x,y){
+  if(x.pk&&y.pk&&x.pk!==y.pk)return 0; /* conditionnement différent (bouteille / pression / canette) : pas un doublon */
   const xs=x.nt.join(' '),ys=y.nt.join(' ');if(!xs||!ys)return 0;
   let nr=null;if(xs===ys)nr='eq';else if((xs.length>=5&&ys.length>=5&&simil(xs,ys)>=.85)||subTok(x.nt,y.nt))nr='near';if(!nr)return 0;
   const bx=x.bt.join(' '),by=y.bt.join(' ');
@@ -626,7 +631,7 @@ function dupLevel(x,y){
 const dupPair=(a,b)=>[a,b].sort().join('|');
 const dupIgnored=()=>new Set(S.settings.dupIgnored||[]);
 function dupFind(draft,excludeId){
-  const ign=dupIgnored(),me=dupInfo({id:excludeId||'(nouveau)',name:draft.name,brewery:draft.brewery,abv:draft.abv,country:draft.country}),out=[];
+  const ign=dupIgnored(),me=dupInfo({id:excludeId||'(nouveau)',name:draft.name,brewery:draft.brewery,abv:draft.abv,country:draft.country,pack:draft.pack}),out=[];
   const q=dupTok(draft.name).join(' ');
   S.beers.forEach(b=>{if(b.demo||b.id===excludeId)return;const o=dupInfo(b);let L=dupLevel(me,o);
     if(!L&&q.length>=3&&o.nt.join(' ').startsWith(q)&&o.nt.join(' ')!==q)L=.5;
@@ -644,7 +649,7 @@ function dupHide(pairs){const set=dupIgnored();pairs.forEach(k=>set.add(k));S.se
 function updDup(){const box=$('#dupBox');if(!box||!ED)return;
   const name=$('#e_name')?.value||'';if(name.trim().length<2){box.hidden=true;return}
   const cm=CBYNAME[norm($('#e_country')?.value||'')];
-  const m=dupFind({name,brewery:$('#e_brewery')?.value||'',abv:toNum($('#e_abv')?.value),country:cm?cm.code:''},ED.id).filter(x=>!ED.dupOk.has(x.b.id));
+  const m=dupFind({name,brewery:$('#e_brewery')?.value||'',abv:toNum($('#e_abv')?.value),country:cm?cm.code:'',pack:($('#edForm input[name=pack]:checked')||{}).value||''},ED.id).filter(x=>!ED.dupOk.has(x.b.id));
   if(!m.length){box.hidden=true;return}
   const top=m[0].L,title=top>=3?'Cette bière est déjà dans ta collection':top>=2?'Cette bière semble déjà dans ta collection':top>=1?'Une bière du même nom existe déjà':'Bières au nom proche';
   box.hidden=false;
@@ -843,7 +848,7 @@ function openEditor(b,newPhotos=[]){
   const el=$('#editor');
   el.innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="iconbtn" data-e="close" aria-label="Fermer">${ic('x')}</button><h2>${isNew?'Nouvelle bière':'Modifier'}</h2><button class="btn primary" data-e="save">${ic('check')} Enregistrer</button></div></div>
   <form class="wrap sheet-body" id="edForm" novalidate>
-    <div><div class="eyebrow" style="margin-bottom:8px">Photos · 4 maximum</div><div class="photos" id="edPhotos"></div></div>
+    <div><div class="eyebrow" style="margin-bottom:8px">Photos · 4 maximum</div><div class="photos" id="edPhotos"></div><div class="kbline" id="edPhotoKb" aria-live="polite"></div></div>
     <div class="form">
       <div class="f wide"><label for="e_name">Nom de la bière</label><div class="geo"><input id="e_name" name="name" value="${esc(v.name)}" autocomplete="off" required placeholder="Ex. Saison Dupont"><button type="button" class="btn" id="uttBtn">${ic('star')} Compléter</button></div><span class="err" id="nameErr" hidden>Donne un nom à cette bière pour l'enregistrer.</span></div>
       <div class="f wide dupbox" id="dupBox" hidden></div>
@@ -881,7 +886,9 @@ function updGeo(){let t=$('#e_geo').value.trim();const g=parseGeo(t);if(g&&/^htt
 function drawEdPhotos(){const box=$('#edPhotos');if(!box)return;let h='';
   ED.photos.forEach((p,i)=>{h+=`<div class="slot"><img src="${urlOf(p)}" alt="Photo ${i+1}">${i===0?'<span class="main">Principale</span>':''}${ED.crops[i]?'<span class="main" style="top:auto;bottom:34px">Cadrée</span>':''}<div class="tools"><button type="button" data-p="crop" data-i="${i}" aria-label="Recadrer la photo ${i+1}" title="Recadrer">${ic('crop')}</button><button type="button" data-p="rot" data-i="${i}" aria-label="Pivoter la photo ${i+1}">${ic('rotate')}</button>${i>0?`<button type="button" data-p="main" data-i="${i}" aria-label="Mettre la photo ${i+1} en principale">${ic('star')}</button>`:''}<button type="button" data-p="del" data-i="${i}" aria-label="Retirer la photo ${i+1}">${ic('trash')}</button></div></div>`});
   if(ED.photos.length<4){h+=`<button type="button" class="slot add" data-p="cam" aria-label="Prendre une photo">${ic('camera')}</button>`;if(ED.photos.length<3)h+=`<button type="button" class="slot add" data-p="pick" aria-label="Ajouter depuis la galerie">${ic('image')}</button>`}
-  box.innerHTML=h}
+  box.innerHTML=h;
+  const kl=$('#edPhotoKb');if(kl){const sz=p=>p&&p.size!=null?p.size:0,fm=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' Mo':Math.round(n/1024)+' Ko';
+    kl.innerHTML=ED.photos.length?ED.photos.map((p,i)=>`<span>Photo ${i+1} : <b class="num">${fm(sz(p))}</b></span>`).join('')+(ED.photos.length>1?`<span>Total : <b class="num">${fm(ED.photos.reduce((a,p)=>a+sz(p),0))}</b></span>`:''):''}}
 function addPhotos(blobs){const room=4-ED.photos.length;if(blobs.length>room)toast('4 photos maximum par bière');ED.photos.push(...blobs.slice(0,room));blobs.slice(0,room).forEach(()=>ED.crops.push(null));ED.dirty=true;drawEdPhotos()}
 $('#editor').addEventListener('click',async e=>{if(!ED)return;
   const p=e.target.closest('[data-p]');if(p){const k=p.dataset.p,i=+p.dataset.i;
@@ -1244,7 +1251,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.8 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.9 · fonctionne hors ligne, sans compte</p>
   </div>`;
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
