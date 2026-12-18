@@ -198,6 +198,7 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 .slot .tools .ic{width:17px;height:17px}
 .slot .main{position:absolute;top:6px;left:6px;font:600 10px var(--mono);text-transform:uppercase;background:var(--accent);color:var(--accent-ink);padding:2px 6px;border-radius:5px}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 14px}
+.acbox{position:fixed;z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px}.acopt{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;min-height:44px;padding:10px 12px;border-radius:8px}.acopt:active{background:var(--surface-2)}
 .f{display:grid;gap:5px;min-width:0}
 .f.wide{grid-column:1/-1}
 .f label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
@@ -254,6 +255,16 @@ html,body{overflow-x:hidden}
 .crect i[data-h="se"]{right:-15px;bottom:-15px;cursor:nwse-resize}.crect i[data-h="se"]::after{right:8px;bottom:8px}
 .cfoot{padding:8px max(12px,env(safe-area-inset-left,0px)) 12px;font-size:13px;color:#A49E90;text-align:center}
 /* dialog + toast */
+.gs{position:fixed;inset:0;z-index:85;grid-template-columns:minmax(0,1fr);overflow:hidden;box-sizing:border-box;background:var(--bg);display:grid;grid-template-rows:auto auto auto 1fr auto;padding-top:env(safe-area-inset-top,0px);color:var(--fg)}
+.gs-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}.gs-bar b{flex:1;font-size:17px}
+.gs-form{display:flex;gap:8px;padding:10px 14px 6px}.gs-form input{flex:1;min-width:0;font-size:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg)}.gs-form input:focus{border-color:var(--accent);outline:none}
+.gs-res{max-height:30vh;overflow-y:auto;padding:0 14px 8px;display:grid;gap:6px}.gs-p{margin:6px 2px;font-size:14px}
+.gs-r{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:9px 12px;min-height:44px}.gs-r b{font-weight:600}.gs-r span{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gs-r[aria-pressed=true]{border-color:var(--accent)}
+.gs-map{position:relative;overflow:hidden;min-height:220px;background:var(--surface-2);touch-action:none;cursor:grab;user-select:none}.gs-tiles{position:absolute;inset:0;overflow:hidden}.gs-t{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.gs-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.gs-pin svg{display:block}
+.gs-zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.gs-zoom button{width:42px;height:42px;border-radius:10px;border:0;background:rgba(20,18,14,.85);color:#fff;font-size:24px;line-height:1}
+.gs-msg{position:absolute;left:12px;right:60px;top:12px;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gs-foot{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:13px}
 .dlg{position:fixed;inset:0;z-index:90;background:var(--scrim);display:grid;place-items:center;padding:20px}
 .dlg-box{background:var(--surface);border-radius:18px;padding:22px;max-width:420px;width:100%;display:grid;gap:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 .dlg-box h3{font-size:19px}
@@ -585,6 +596,19 @@ const subOf=b=>[b.brewery,b.style].filter(Boolean).join(' · ');
 const demoTag=b=>b.demo?'<span class="tag-demo">exemple</span>':'';
 function rowHTML(b){return `<button class="row" data-open="${esc(b.id)}">${thumbHTML(b)}<div class="meta"><h3>${esc(b.name)}</h3><div class="sub">${esc(subOf(b))||'&nbsp;'}</div><div class="sub">${flag(b.country)} ${esc(countryName(b.country))}${b.abv!=null?` · <span class="num">${fmtNum(b.abv)} %</span>`:''}</div></div><div class="side">${demoTag(b)}${starsHTML(b.rating)}<span>${b.date?new Date(b.date+'T00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div></button>`}
 function cardHTML(b){return `<button class="card" data-open="${esc(b.id)}">${thumbHTML(b)}<div class="info"><h3>${esc(b.name)}</h3><div class="sub">${esc(b.brewery||b.style||countryName(b.country))||'&nbsp;'}</div>${starsHTML(b.rating)}</div></button>`}
+/* ---- rappel de sauvegarde ---- */
+const bkDays=()=>{const d=S.settings.backupDays;return d==null?14:+d};
+function bkStatus(){const real=S.beers.filter(b=>!b.demo),n=bkDays(),last=S.lastBackup||0;
+  const added=real.filter(b=>(b.created||0)>last).length,mod=real.filter(b=>(b.updated||0)>last&&(b.created||0)<=last).length,del=(S.settings.delLog||[]).filter(t=>t>last).length,days=last?Math.floor((Date.now()-last)/864e5):null;
+  const changes=added+mod+del;
+  const due=!!real.length&&n>0&&changes>0&&(last?days>=n:true)&&Date.now()>=(S.settings.bkSnooze||0);
+  return{n,last,added,mod,del,changes,days,due,total:real.length}}
+const bkAgo=st=>st.last?`Dernière sauvegarde il y a ${st.days} jour${st.days>1?'s':''}`:"Tu n'as encore jamais sauvegardé ta collection";
+const bkAdded=st=>{if(!st.last)return st.total?`${st.total} bière${st.total>1?'s':''} seulement sur cet appareil.`:'';
+  const p=[];if(st.added)p.push(`${st.added} ajoutée${st.added>1?'s':''}`);if(st.mod)p.push(`${st.mod} modifiée${st.mod>1?'s':''}`);if(st.del)p.push(`${st.del} supprimée${st.del>1?'s':''}`);
+  return p.length?p.join(', ')+' depuis.':'Aucun changement depuis.'};
+function bkBannerHTML(){const st=bkStatus();if(!st.due)return '';
+  return `<div class="banner" role="alert"><p><b>${bkAgo(st)}.</b> ${bkAdded(st)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="bknow">${ic('download')} Sauvegarder maintenant</button><button class="btn ghost" data-act="bklater">Plus tard</button></div></div>`}
 function renderCollection(){
   const list=sorted(filtered()),v=S.settings.view,demoN=S.beers.filter(b=>b.demo).length,fa=fActive(),narrowed=!!S.q.trim()||fa>0;
   let body;
@@ -593,6 +617,7 @@ function renderCollection(){
   else if(v==='list') body=`<div class="list">${list.map(rowHTML).join('')}</div>`;
   else body=`<div class="grid ${v==='compact'?'compact':''}">${list.map(cardHTML).join('')}</div>`;
   $('#main').innerHTML=`<div class="view">
+    ${bkBannerHTML()}
     ${demoN?`<div class="banner"><p><b>${demoN} bières d'exemple</b> sont affichées pour te montrer l'application. Elles disparaîtront dès que tu les effaces.</p><button class="btn" data-act="cleardemo">Effacer les exemples</button></div>`:''}
     ${S.beers.length?`<div class="toolbar"><div class="count num">${list.length}<small>${narrowed?`résultat${list.length>1?'s':''} sur ${S.beers.length}`:'bière'+(list.length>1?'s':'')}</small></div>
       <button class="btn ${S.fOpen||fa?'':'ghost'}" id="fBtn" aria-expanded="${S.fOpen}" aria-controls="fPanel" style="${fa?'border-color:var(--accent);color:var(--accent)':''}">${ic('sliders')} Filtres${fa?` <span class="fbadge">${fa}</span>`:''}</button>
@@ -734,6 +759,8 @@ document.addEventListener('click',async e=>{
   if(act==='add')openEditor(null);
   else if(act==='addq'){const q=S.q.trim();openEditor(null);const n=$('#e_name');if(n){n.value=q;ED.dirty=true;updDup()}}
   else if(act==='fclear'){S.f={};renderCollection()}
+  else if(act==='bknow'){await exportJSON();renderCollection()}
+  else if(act==='bklater'){S.settings.bkSnooze=Date.now()+864e5;saveSettings();renderCollection();toast('Je te le rappellerai demain')}
   else if(act==='clearq'){S.q='';$('#q').value='';$('#qClear').hidden=true;renderCollection()}
   else if(act==='cleardemo'){const ok=await ask({title:'Effacer les exemples ?',text:'Les bières marquées « exemple » seront supprimées. Tes propres bières ne sont pas touchées.',ok:'Effacer'});if(ok)clearDemo()}
 });
@@ -810,7 +837,7 @@ $('#detail').addEventListener('click',async e=>{
   if(!x)return;const k=x.dataset.x;
   if(k==='close'){$('#detail').hidden=true;CUR=null;lockScroll()}
   else if(k==='edit')openEditor(b);
-  else if(k==='del'){if(await ask({title:'Supprimer cette bière ?',text:`« ${b.name} » et ses photos seront définitivement supprimées.`,ok:'Supprimer',danger:true})){await dbDel(b.id);S.beers=S.beers.filter(y=>y.id!==b.id);$('#detail').hidden=true;CUR=null;lockScroll();toast('Bière supprimée');render()}}
+  else if(k==='del'){if(await ask({title:'Supprimer cette bière ?',text:`« ${b.name} » et ses photos seront définitivement supprimées.`,ok:'Supprimer',danger:true})){try{const rec={b:await toStore(b),at:Date.now()};b._delAt=rec.at;await metaSet('lastDel',rec);S.lastDel={b:fromStore(rec.b),at:rec.at}}catch(err){}await dbDel(b.id);if(!b.demo){const lg=(S.settings.delLog||[]).concat(b._delAt||Date.now());S.settings.delLog=lg.slice(-200);saveSettings()}S.beers=S.beers.filter(y=>y.id!==b.id);$('#detail').hidden=true;CUR=null;lockScroll();toast('Bière supprimée');render()}}
   else if(k==='copy'){const t=beerText(b);try{await navigator.clipboard.writeText(t);toast('Fiche copiée dans le presse-papiers')}catch(err){toast("La copie n'est pas autorisée ici.")}}
 });
 function beerText(b){const L=[b.name+(b.rating!=null?` — ${'★'.repeat(Math.floor(b.rating))}${b.rating%1?'½':''} (${fmtNum(b.rating)}/5)`:'')];
@@ -857,7 +884,7 @@ function openEditor(b,newPhotos=[]){
       ${show('brewery')?`<div class="f"><label for="e_brewery">Brasserie</label><input id="e_brewery" name="brewery" list="dlBrew" value="${esc(v.brewery)}" autocomplete="off"></div>`:''}
       ${show('country')?`<div class="f"><label for="e_country">Pays d'origine</label><input id="e_country" name="country" list="dlCountry" value="${esc(countryName(v.country))}" autocomplete="off" placeholder="Choisir ou saisir"></div>`:''}
       ${show('place')?`<div class="f"><label for="e_place">Lieu de dégustation</label><input id="e_place" name="place" list="dlPlace" value="${esc(v.place)}" autocomplete="off" placeholder="Bar, cave, ville…"></div>`:''}
-      <div class="f wide"><label for="e_geo">Position GPS (latitude, longitude)</label><div class="geo"><input id="e_geo" name="geo" inputmode="text" value="${esc(geoText(v))}" autocomplete="off" placeholder="48.85661, 2.35222"><a class="btn" id="geoLink" target="_blank" rel="noopener" hidden>Voir sur la carte ${ic('ext')}</a><button type="button" class="btn" id="geoHere" data-e="geohere">${ic('pin')} Ma position</button><button type="button" class="btn ghost" data-e="geoclear">Effacer</button></div><span class="hint" id="geoHint"></span></div>
+      <div class="f wide"><label for="e_geo">Position GPS (latitude, longitude)</label><div class="geo"><input id="e_geo" name="geo" inputmode="text" value="${esc(geoText(v))}" autocomplete="off" placeholder="48.85661, 2.35222"><a class="btn" id="geoLink" target="_blank" rel="noopener" hidden>Voir sur la carte ${ic('ext')}</a><button type="button" class="btn" data-e="geosearch">${ic('pin')} Chercher sur la carte</button><button type="button" class="btn" id="geoHere" data-e="geohere">${ic('pin')} Ma position</button><button type="button" class="btn ghost" data-e="geoclear">Effacer</button></div><span class="hint" id="geoHint"></span></div>
       ${show('date')?`<div class="f"><label for="e_date">Date de dégustation</label><input id="e_date" name="date" type="date" value="${esc(v.date||'')}" max="${today()}"></div>`:''}
       ${show('size')?`<div class="f"><label for="e_size">Contenance</label><input id="e_size" name="size" list="dlSize" value="${esc(v.size)}" autocomplete="off" placeholder="33 cl" inputmode="text" onblur="this.value=sizeCl(this.value)"></div>`:''}
       <div class="f wide"><label id="packL">Conditionnement</label><div class="pack" role="group" aria-labelledby="packL">${[['pression','Pression'],['bouteille','Bouteille'],['canette','Canette']].map(([k,l])=>`<label class="ck"><input type="checkbox" name="pack" value="${k}" ${v.pack===k?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
@@ -880,6 +907,66 @@ function openEditor(b,newPhotos=[]){
 
   if(isNew&&!newPhotos.length)setTimeout(()=>$('#e_name')?.focus(),50);
 }
+/* ---------- recherche d'un lieu + mini-carte (Nominatim / OpenStreetMap) ---------- */
+let GS=null,gsLast=0;
+const gsScale=z=>TW*Math.pow(2,z),gsPx=(la,lo,z)=>[(lo+180)/360*gsScale(z),mercT(la)*gsScale(z)];
+const gsLL=(x,y,z)=>{const s=gsScale(z),n=Math.PI*(1-2*y/s);return[Math.atan(Math.sinh(n))*180/Math.PI,x/s*360-180]};
+function gsPlaceName(r){const a=r.address||{},n=r.name||String(r.display_name||'').split(',')[0].trim(),c=a.city||a.town||a.village||a.municipality||'';return c&&norm(c)!==norm(n)?`${n}, ${c}`:n}
+function gsStart(){const g=parseGeo($('#e_geo').value);if(g)return{lat:g.lat,lng:g.lng,z:15};
+  const w=S.beers.find(b=>b.lat!=null&&b.lng!=null);return w?{lat:w.lat,lng:w.lng,z:11}:{lat:46.6,lng:2.4,z:5}}
+function gsOpen(){if(GS)return;const st=gsStart();
+  const el=document.createElement('div');el.className='gs';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Placer sur la carte');
+  el.innerHTML=`<div class="gs-bar"><button type="button" class="iconbtn" data-gs="close" aria-label="Fermer">${ic('x')}</button><b>Placer sur la carte</b><button type="button" class="btn primary" data-gs="use">${ic('check')} Utiliser ce point</button></div>
+  <form class="gs-form" id="gsForm"><input id="gsQ" type="search" placeholder="Bar, adresse, ville…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un lieu"><button class="btn" id="gsGo" type="submit">Chercher</button></form>
+  <div class="gs-res" id="gsRes" aria-live="polite"></div>
+  <div class="gs-map" id="gsMap"><div class="gs-tiles" id="gsTiles"></div><div class="gs-pin" aria-hidden="true"><svg viewBox="0 0 24 34" width="30" height="42"><path d="M12 33C12 33 2 20 2 12a10 10 0 0 1 20 0c0 8-10 21-10 21z" fill="#B45F06" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg></div>
+    <div class="gs-zoom"><button type="button" data-gs="zin" aria-label="Zoom avant">+</button><button type="button" data-gs="zout" aria-label="Zoom arrière">−</button></div><div class="gs-msg" id="gsMsg" hidden></div><span class="mapattr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></div>
+  <div class="gs-foot"><span class="num" id="gsCoord"></span><span class="muted">Déplace la carte : le repère indique le point retenu.</span></div>`;
+  document.body.appendChild(el);
+  GS={el,lat:st.lat,lng:st.lng,z:st.z,imgs:new Map(),ptr:new Map(),pick:null,tiles:true,raf:0};
+  probeTiles().then(ok=>{if(!GS)return;GS.tiles=ok;const m=$('#gsMsg');m.hidden=ok;if(!ok)m.textContent="Fond de carte indisponible (hors ligne, ou version de test). La recherche et le choix d'un résultat restent possibles.";gsDraw()});
+  const map=$('#gsMap');
+  map.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;map.setPointerCapture(e.pointerId);GS.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});GS.pd=GS.ptr.size===2?gsDist():0});
+  map.addEventListener('pointermove',e=>{const p=GS.ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(GS.ptr.size===1){const[cx,cy]=gsPx(GS.lat,GS.lng,GS.z);[GS.lat,GS.lng]=gsLL(cx-dx,cy-dy,GS.z);GS.lat=Math.max(-85,Math.min(85,GS.lat));gsDraw()}
+    else if(GS.ptr.size===2){const d=gsDist();if(GS.pd&&d/GS.pd>1.6){gsZoom(1);GS.pd=d}else if(GS.pd&&d/GS.pd<.62){gsZoom(-1);GS.pd=d}}});
+  const up=e=>{GS&&GS.ptr.delete(e.pointerId);GS&&(GS.pd=0)};map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
+  map.addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(t-(GS.wt||0)<180)return;GS.wt=t;gsZoom(e.deltaY<0?1:-1)},{passive:false});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-gs]');if(!b)return;const k=b.dataset.gs;
+    if(k==='close')gsClose();else if(k==='zin')gsZoom(1);else if(k==='zout')gsZoom(-1);else if(k==='use')gsUse();
+    else if(k==='res'){const r=GS.results[+b.dataset.i];GS.pick=r;GS.lat=+r.lat;GS.lng=+r.lon;let z=15;const bb=r.boundingbox;if(bb){const span=Math.max(Math.abs(bb[3]-bb[2]),Math.abs(bb[1]-bb[0])*1.6);z=Math.max(5,Math.min(17,Math.round(Math.log2(360/Math.max(span,.0005))+1)))}GS.z=z;
+      $$('#gsRes .gs-r').forEach(x=>x.setAttribute('aria-pressed',x===b));gsDraw()}});
+  $('#gsForm').addEventListener('submit',e=>{e.preventDefault();gsSearch($('#gsQ').value)});
+  el.addEventListener('keydown',e=>{if(e.key==='Escape')gsClose()});
+  gsDraw();setTimeout(()=>$('#gsQ').focus({preventScroll:true}),60)}
+const gsDist=()=>{const a=[...GS.ptr.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+function gsZoom(d){const z=Math.max(3,Math.min(18,GS.z+d));if(z!==GS.z){GS.z=z;gsDraw()}}
+function gsClose(){if(!GS)return;cancelAnimationFrame(GS.raf);GS.el.remove();GS=null}
+function gsDraw(){if(!GS)return;cancelAnimationFrame(GS.raf);GS.raf=requestAnimationFrame(()=>{if(!GS)return;
+  const map=$('#gsMap'),w=map.clientWidth,h=map.clientHeight,z=GS.z,n=Math.pow(2,z),[cx,cy]=gsPx(GS.lat,GS.lng,z),box=$('#gsTiles'),need=new Set();
+  if(GS.tiles){const x0=Math.floor((cx-w/2)/TW),x1=Math.floor((cx+w/2)/TW),y0=Math.max(0,Math.floor((cy-h/2)/TW)),y1=Math.min(n-1,Math.floor((cy+h/2)/TW));
+    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const wx=((tx%n)+n)%n,key=z+'/'+wx+'/'+ty+'@'+tx;need.add(key);let im=GS.imgs.get(key);
+      if(!im){im=new Image();im.referrerPolicy='strict-origin-when-cross-origin';im.alt='';im.draggable=false;im.src=TILEURL(z,wx,ty);im.className='gs-t';box.appendChild(im);GS.imgs.set(key,im)}
+      im.style.left=Math.round(tx*TW-(cx-w/2))+'px';im.style.top=Math.round(ty*TW-(cy-h/2))+'px'}}
+  GS.imgs.forEach((im,k)=>{if(!need.has(k)){im.remove();GS.imgs.delete(k)}});
+  $('#gsCoord').textContent=GS.lat.toFixed(5)+', '+GS.lng.toFixed(5)})}
+async function gsSearch(q){q=String(q||'').trim();if(q.length<2)return;const res=$('#gsRes'),go=$('#gsGo');
+  const wait=1100-(Date.now()-gsLast);if(wait>0)await new Promise(r=>setTimeout(r,wait));gsLast=Date.now();if(!GS)return;
+  go.disabled=true;res.innerHTML='<p class="muted gs-p">Recherche…</p>';
+  try{if(navigator.onLine===false)throw new Error('offline');
+    const url='https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q,format:'jsonv2',limit:'5',addressdetails:'1','accept-language':'fr'});
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),10000);
+    const r=await fetch(url,{signal:ctl.signal,referrerPolicy:'strict-origin-when-cross-origin'}).finally(()=>clearTimeout(to));
+    if(r.status===429)throw new Error('429');if(!r.ok)throw new Error('http');const list=await r.json();if(!GS)return;GS.results=list;
+    res.innerHTML=list.length?list.map((x,i)=>{const p=String(x.display_name||'').split(','),head=x.name||p[0];return `<button type="button" class="gs-r" data-gs="res" data-i="${i}"><b>${esc(head)}</b><span>${esc(p.slice(1).join(',').trim())}</span></button>`}).join(''):'<p class="muted gs-p">Aucun résultat. Essaie avec la ville, ou déplace la carte à la main.</p>';
+    if(list.length===1)$('#gsRes .gs-r')?.click()
+  }catch(err){if(!GS)return;res.innerHTML=`<p class="err gs-p">${err.message==='offline'?'Pas de réseau : saisis les coordonnées à la main.':err.message==='429'?'Trop de recherches rapprochées. Réessaie dans quelques secondes.':"La recherche n'est pas disponible ici (réseau bloqué, ou version de test). Elle fonctionne sur ton site GitHub."}</p>`}
+  finally{if(GS)go.disabled=false}}
+function gsUse(){if(!GS||!ED)return;const lat=+GS.lat.toFixed(6),lng=+GS.lng.toFixed(6),pick=GS.pick;
+  const g=$('#e_geo');g.value=geoText({lat,lng});g.dispatchEvent(new Event('input',{bubbles:true}));ED.dirty=true;
+  if(S.settings.geoFillPlace&&pick){const pl=$('#e_place');if(pl&&!pl.value.trim()){pl.value=gsPlaceName(pick);pl.dispatchEvent(new Event('input',{bubbles:true}));toast('Position et lieu renseignés')}else toast('Position renseignée')}else toast('Position renseignée');
+  gsClose()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-e=geosearch]')){e.preventDefault();gsOpen()}});
 function updGeo(){let t=$('#e_geo').value.trim();const g=parseGeo(t);if(g&&/^https?:/i.test(t)){$('#e_geo').value=geoText(g);t=$('#e_geo').value;ED&&(ED.dirty=true)}const l=$('#geoLink'),h=$('#geoHint');
   l.hidden=!g;if(g)l.href=osmUrl(g.lat,g.lng);
   h.className='hint'+(t&&!g?' err':'');h.textContent=t&&!g?(/^https?:/i.test(t)?'Lien non reconnu. Les liens courts (maps.app.goo.gl) ne contiennent pas les coordonnées : ouvre le lien puis copie l\'adresse complète de la page, ou les coordonnées.':'Format attendu : 48.85661, 2.35222 (colle les coordonnées ou un lien Google Maps).'):(g?'':'Utilise « Ma position » ou colle les coordonnées d\'un lieu.')}
@@ -951,6 +1038,29 @@ function applyCrop(){const{i,r}=CR;const q=v=>+Math.max(0,Math.min(1,v)).toFixed
 async function tryCloseEditor(){if(ED?.dirty&&!(await ask({title:'Quitter sans enregistrer ?',text:'Les modifications de cette fiche seront perdues.',ok:'Quitter',cancel:'Continuer la saisie',danger:true})))return;
   $('#editor').hidden=true;ED=null;lockScroll()}
 /* conditionnement : une seule case à la fois (décocher = non précisé) */
+/* ---- suggestions sur tactile (le <datalist> natif ne marche pas sur mobile) ---- */
+const AC_MAP={e_style:'dlStyle',e_brewery:'dlBrew',e_country:'dlCountry',e_place:'dlPlace',e_size:'dlSize'};
+const acTouch=()=>matchMedia('(hover:none)').matches||matchMedia('(pointer:coarse)').matches;
+let acBox=null,acEl=null;
+function acClose(){if(acBox){acBox.remove();acBox=null}acEl=null}
+function acShow(el){if(!acTouch())return;const dl=document.getElementById(AC_MAP[el.id]);if(!dl)return;
+  const q=norm(el.value).trim(),all=[...dl.options].map(o=>o.value);
+  let list=q?all.filter(v=>norm(v).includes(q)&&norm(v)!==q):all;
+  if(q)list.sort((a,b)=>(norm(b).startsWith(q)-norm(a).startsWith(q))||a.localeCompare(b,'fr'));
+  if(!list.length){acClose();return}
+  if(!acBox){acBox=document.createElement('div');acBox.className='acbox';acBox.setAttribute('role','listbox');document.body.appendChild(acBox)}
+  acEl=el;acBox.innerHTML=list.slice(0,60).map(v=>`<button type="button" role="option" class="acopt">${esc(v)}</button>`).join('');
+  const r=el.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:innerHeight,room=vh-r.bottom-8,up=room<150&&r.top>room;
+  const h=Math.min(220,Math.max(120,up?r.top-12:room));
+  const top=up?Math.max(8,r.top-4-Math.min(h,list.length*44+8)):r.bottom+4;
+  Object.assign(acBox.style,{left:r.left+'px',width:r.width+'px',maxHeight:h+'px',top:top+'px'})}
+document.addEventListener('focusin',e=>{const el=e.target;if(el&&AC_MAP[el.id]&&acTouch()){el.removeAttribute('list');acShow(el)}});
+document.addEventListener('input',e=>{const el=e.target;if(el&&AC_MAP[el.id]&&acTouch()&&e.isTrusted!==false)acShow(el)});
+document.addEventListener('pointerdown',e=>{const o=e.target.closest&&e.target.closest('.acopt');if(o&&acEl){e.preventDefault();const el=acEl;el.value=o.textContent;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));acClose();return}
+  if(!(e.target.closest&&e.target.closest('.acbox'))&&e.target!==acEl)acClose()},true);
+document.addEventListener('focusout',e=>{if(acEl&&e.target===acEl)setTimeout(()=>{if(document.activeElement!==acEl)acClose()},150)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')acClose()});
+document.addEventListener('scroll',e=>{if(acEl&&!(e.target.closest&&e.target.closest('.acbox')))acShow(acEl)},true);
 document.addEventListener('change',e=>{const c=e.target;if(c&&c.matches&&c.matches('input[name=pack]')&&c.checked)document.querySelectorAll('input[name=pack]').forEach(o=>{if(o!==c)o.checked=false;});if(c&&c.matches&&c.matches('input[name=pack]')&&typeof updDup==='function')updDup()});
 async function saveEditor(){
   const g=id=>{const el=$('#'+id);return el?el.value.trim():undefined};
@@ -970,6 +1080,7 @@ async function saveEditor(){
   delete b.demo;
   try{const cr=b.crops&&b.crops[0];if(cr&&b.photos[0])b.thumb=await makeThumb(b.photos[0],cr);else delete b.thumb}catch(err){delete b.thumb}
   const before=unlockedSet(S.beers),wasFirst=!S.beers.some(x=>!x.demo);
+  b.updated=Date.now();
   try{await dbPut(b)}catch(err){toast("L'enregistrement a échoué. L'espace de stockage du navigateur est peut-être plein : baisse la qualité des photos dans Réglages.");return}
   const i=S.beers.findIndex(x=>x.id===b.id);if(i>=0)S.beers[i]=b;else S.beers.push(b);
   const isNew=!ED.orig;await dupAckSave(b.id);$('#editor').hidden=true;ED=null;
@@ -1241,17 +1352,20 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="checks">${FIELDS.map(f=>`<label><input type="checkbox" data-field="${f.k}" ${hid.has(f.k)?'':'checked'}> ${f.label}</label>`).join('')}</div></section>
     <section class="panel set"><div><h2>Sauvegarde</h2><p class="muted" style="margin:4px 0 0">Ta collection est enregistrée uniquement dans ce navigateur, sur cet appareil. Exporte-la régulièrement : le fichier contient toutes les fiches et les photos, et permet de tout restaurer ici ou sur un autre appareil.</p></div>
       <div class="setrow"><div><b>Dernière sauvegarde</b><p class="num">${S.lastBackup?new Date(S.lastBackup).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'Jamais'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="s_export">${ic('download')} Exporter (.json)</button><button class="btn" id="s_import">${ic('upload')} Restaurer</button></div></div>
+      <div class="setrow"><div><b>Rappel de sauvegarde</b><p class="num">${(()=>{const st=bkStatus();return bkAgo(st)+' · '+bkAdded(st)})()}</p></div><div><select class="sel" id="s_bkdays" aria-label="Rappel de sauvegarde">${[[0,'Jamais'],[7,'après 7 jours'],[14,'après 14 jours'],[30,'après 30 jours'],[60,'après 60 jours']].map(([d,l])=>`<option value="${d}" ${bkDays()===d?'selected':''}>${l}</option>`).join('')}</select></div></div>
       <div class="setrow"><div><b>Tableur</b><p>Liste des bières sans les photos, à ouvrir dans Excel ou Google Sheets.</p></div><div><button class="btn" id="s_csv">${ic('download')} Exporter (.csv)</button></div></div>
       <div class="setrow"><div><b>Stockage protégé</b><p id="s_persist">Vérification…</p></div><div><button class="btn" id="s_persistbtn" hidden>Protéger</button></div></div>
       <div class="setrow"><div><b>Espace utilisé</b><p id="s_space">${S.beers.length} bières · ${nPh} photos</p></div><div></div></div>
     </section>
     <section class="panel set"><h2>Données</h2>
       ${S.beers.some(b=>b.demo)?`<div class="setrow"><div><b>Bières d'exemple</b><p>Retire les fiches de démonstration.</p></div><div><button class="btn" data-act="cleardemo">Effacer les exemples</button></div></div>`:''}
+      <div class="setrow"><div><b>Recherche d'un lieu sur la carte</b><p>Quand tu places une bière avec « Chercher sur la carte », faut-il remplir « Lieu de dégustation » avec le nom trouvé ? Seulement si ce champ est vide.</p></div><div><select class="sel" id="s_geofill" aria-label="Remplir le lieu de dégustation"><option value="0" ${S.settings.geoFillPlace?'':'selected'}>Ne pas remplir</option><option value="1" ${S.settings.geoFillPlace?'selected':''}>Remplir automatiquement</option></select></div></div>
       <div class="setrow"><div><b>Doublons</b><p>Cherche les bières présentes plusieurs fois dans ta collection.</p></div><div><button class="btn" id="s_dups">${ic('copy')} Chercher les doublons</button></div></div>
+      <div class="setrow"><div><b>Annuler la dernière suppression</b><p>${S.lastDel?`Remet « ${esc(S.lastDel.b.name)} » dans ta collection (supprimée le ${new Date(S.lastDel.at).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}).`:'Aucune suppression à annuler. La dernière bière supprimée est conservée ici jusqu\'à la suivante.'}</p></div><div><button class="btn" id="s_undel" ${S.lastDel?'':'disabled'}>Annuler la suppression</button></div></div>
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.9 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 1.0 · fonctionne hors ligne, sans compte</p>
   </div>`;
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
@@ -1261,6 +1375,11 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
   updPersist(false);$('#s_persistbtn').onclick=()=>updPersist(true);
   $('#s_export').onclick=exportJSON;$('#s_csv').onclick=exportCSV;$('#s_import').onclick=()=>$('#importFile').click();
   $('#s_dups').onclick=openDups;
+  $('#s_geofill').onchange=e=>{S.settings.geoFillPlace=e.target.value==='1';saveSettings();toast(S.settings.geoFillPlace?'Le lieu sera rempli automatiquement':'Le lieu ne sera pas rempli')};
+  $('#s_bkdays').onchange=e=>{S.settings.backupDays=+e.target.value;S.settings.bkSnooze=0;saveSettings();toast(+e.target.value?`Rappel après ${e.target.value} jours sans sauvegarde`:'Rappel désactivé')};
+  $('#s_undel').onclick=async()=>{const d=S.lastDel;if(!d)return;const b=d.b;if(S.beers.some(x=>x.id===b.id)){toast('Cette bière est déjà dans ta collection.');return}
+    try{await dbPut(b);await metaSet('lastDel',null);S.settings.delLog=(S.settings.delLog||[]).filter(t=>t!==d.at);saveSettings()}catch(err){toast("La restauration a échoué : espace de stockage insuffisant ?");return}
+    S.beers.push(b);S.lastDel=null;toast(`« ${b.name} » est de retour dans ta collection`);render()};
   $('#s_wipe').onclick=async()=>{if(await ask({title:'Effacer toute la collection ?',text:`${S.beers.length} bières et leurs photos seront supprimées de ce navigateur. Cette action est définitive.`,ok:'Tout effacer',danger:true})){await dbClear();S.beers=[];toast('Collection effacée');render()}};
   storageInfo().then(e=>{if(e&&e.usage!=null&&$('#s_space'))$('#s_space').textContent=`${S.beers.length} bières · ${nPh} photos · ${(e.usage/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})} Mo utilisés`});
 }
@@ -1339,6 +1458,7 @@ function demoBeers(){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);ret
   await openDB();
   try{const s=await metaGet('settings');if(s)S.settings={...S.settings,...s}}catch(e){}
   try{S.lastBackup=await metaGet('lastBackup')||null}catch(e){}
+  try{const r=await metaGet('lastDel');S.lastDel=r&&r.b?{b:fromStore(r.b),at:r.at}:null}catch(e){}
   try{S.beers=(await dbAll())||[]}catch(e){S.beers=[]}
   setTimeout(ensureThumbs,300);
   let seeded=null;try{seeded=await metaGet('seeded')}catch(e){}
