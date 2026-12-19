@@ -198,8 +198,8 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 .slot .tools .ic{width:17px;height:17px}
 .slot .main{position:absolute;top:6px;left:6px;font:600 10px var(--mono);text-transform:uppercase;background:var(--accent);color:var(--accent-ink);padding:2px 6px;border-radius:5px}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 14px}
-.acbox{position:fixed;z-index:1000;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px}.acopt{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;min-height:44px;padding:10px 12px;border-radius:8px}.acopt:active{background:var(--surface-2)}
-.f{display:grid;gap:5px;min-width:0}
+.acbox{position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:190px;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px}.acopt{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;min-height:44px;padding:10px 12px;border-radius:8px}.acopt:active{background:var(--surface-2)}
+.f{display:grid;gap:5px;min-width:0;position:relative;scroll-margin-top:84px}
 .f.wide{grid-column:1/-1}
 .f label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .f input,.f textarea,.f select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
@@ -261,10 +261,13 @@ html,body{overflow-x:hidden}
 .gs-res{max-height:30vh;overflow-y:auto;padding:0 14px 8px;display:grid;gap:6px}.gs-p{margin:6px 2px;font-size:14px}
 .gs-r{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:9px 12px;min-height:44px}.gs-r b{font-weight:600}.gs-r span{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gs-r[aria-pressed=true]{border-color:var(--accent)}
 .gs-map{position:relative;overflow:hidden;min-height:220px;background:var(--surface-2);touch-action:none;cursor:grab;user-select:none}.gs-tiles{position:absolute;inset:0;overflow:hidden}.gs-t{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.gs-me{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#2F7CF6;border:3px solid #fff;box-shadow:0 0 0 8px rgba(47,124,246,.2);pointer-events:none}
+.gs-zoom svg.ic{width:22px;height:22px}.gs-zoom button{display:grid;place-items:center}
 .gs-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.gs-pin svg{display:block}
 .gs-zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.gs-zoom button{width:42px;height:42px;border-radius:10px;border:0;background:rgba(20,18,14,.85);color:#fff;font-size:24px;line-height:1}
 .gs-msg{position:absolute;left:12px;right:60px;top:12px;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .gs-foot{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:13px}
+.statbar{display:grid;gap:12px}
 .dlg{position:fixed;inset:0;z-index:90;background:var(--scrim);display:grid;place-items:center;padding:20px}
 .dlg-box{background:var(--surface);border-radius:18px;padding:22px;max-width:420px;width:100%;display:grid;gap:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 .dlg-box h3{font-size:19px}
@@ -427,6 +430,7 @@ const P={
  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>', check:'<path d="M5 12l5 5 9-10"/>',
  crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>',
+ locate:'<circle cx="12" cy="12" r="6.2" stroke-width="2.8"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/><path d="M12 1.4l1.9 5.3h-3.8zM12 22.6l-1.9-5.3h3.8zM1.4 12l5.3-1.9v3.8zM22.6 12l-5.3 1.9v-3.8z" fill="currentColor" stroke-width="1"/>',
  pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', plus2:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>', fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'
 };
 const ic=(n,cls='')=>`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -874,25 +878,25 @@ function openEditor(b,newPhotos=[]){
   const val=x=>x==null?'':esc(String(x).replace('.',','));
   const el=$('#editor');
   el.innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="iconbtn" data-e="close" aria-label="Fermer">${ic('x')}</button><h2>${isNew?'Nouvelle bière':'Modifier'}</h2><button class="btn primary" data-e="save">${ic('check')} Enregistrer</button></div></div>
-  <form class="wrap sheet-body" id="edForm" novalidate>
+  <form class="wrap sheet-body" id="edForm" novalidate autocomplete="off">
     <div><div class="eyebrow" style="margin-bottom:8px">Photos · 4 maximum</div><div class="photos" id="edPhotos"></div><div class="kbline" id="edPhotoKb" aria-live="polite"></div></div>
     <div class="form">
-      <div class="f wide"><label for="e_name">Nom de la bière</label><div class="geo"><input id="e_name" name="name" value="${esc(v.name)}" autocomplete="off" required placeholder="Ex. Saison Dupont"><button type="button" class="btn" id="uttBtn">${ic('star')} Compléter</button></div><span class="err" id="nameErr" hidden>Donne un nom à cette bière pour l'enregistrer.</span></div>
+      <div class="f wide"><label for="e_name">Nom de la bière</label><div class="geo"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_name" name="bm_name" value="${esc(v.name)}" autocomplete="off" required placeholder="Ex. Saison Dupont"><button type="button" class="btn" id="uttBtn">${ic('star')} Compléter</button></div><span class="err" id="nameErr" hidden>Donne un nom à cette bière pour l'enregistrer.</span></div>
       <div class="f wide dupbox" id="dupBox" hidden></div>
       ${show('rating')?`<div class="f wide"><label for="e_rating">Note</label><div class="ratein"><span class="ratebox"><span class="stars" id="rateStars" style="--r:${(v.rating??0)/5*100}%"></span><input type="range" id="e_rating" min="0" max="5" step="0.5" value="${v.rating??0}" aria-label="Note sur 5"></span><span class="rateval" id="rateVal">${v.rating==null?'Non notée':fmtNum(v.rating)+' / 5'}</span><button type="button" class="btn ghost" data-e="unrate">Effacer la note</button></div></div>`:''}
-      ${show('style')?`<div class="f"><label for="e_style">Style</label><input id="e_style" name="style" list="dlStyle" value="${esc(v.style)}" autocomplete="off" placeholder="IPA, Stout, Triple…"></div>`:''}
-      ${show('brewery')?`<div class="f"><label for="e_brewery">Brasserie</label><input id="e_brewery" name="brewery" list="dlBrew" value="${esc(v.brewery)}" autocomplete="off"></div>`:''}
-      ${show('country')?`<div class="f"><label for="e_country">Pays d'origine</label><input id="e_country" name="country" list="dlCountry" value="${esc(countryName(v.country))}" autocomplete="off" placeholder="Choisir ou saisir"></div>`:''}
-      ${show('place')?`<div class="f"><label for="e_place">Lieu de dégustation</label><input id="e_place" name="place" list="dlPlace" value="${esc(v.place)}" autocomplete="off" placeholder="Bar, cave, ville…"></div>`:''}
-      <div class="f wide"><label for="e_geo">Position GPS (latitude, longitude)</label><div class="geo"><input id="e_geo" name="geo" inputmode="text" value="${esc(geoText(v))}" autocomplete="off" placeholder="48.85661, 2.35222"><a class="btn" id="geoLink" target="_blank" rel="noopener" hidden>Voir sur la carte ${ic('ext')}</a><button type="button" class="btn" data-e="geosearch">${ic('pin')} Chercher sur la carte</button><button type="button" class="btn" id="geoHere" data-e="geohere">${ic('pin')} Ma position</button><button type="button" class="btn ghost" data-e="geoclear">Effacer</button></div><span class="hint" id="geoHint"></span></div>
-      ${show('date')?`<div class="f"><label for="e_date">Date de dégustation</label><input id="e_date" name="date" type="date" value="${esc(v.date||'')}" max="${today()}"></div>`:''}
-      ${show('size')?`<div class="f"><label for="e_size">Contenance</label><input id="e_size" name="size" list="dlSize" value="${esc(v.size)}" autocomplete="off" placeholder="33 cl" inputmode="text" onblur="this.value=sizeCl(this.value)"></div>`:''}
+      ${show('style')?`<div class="f"><label for="e_style">Style</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_style" name="bm_style" list="dlStyle" value="${esc(v.style)}" autocomplete="off" placeholder="IPA, Stout, Triple…"></div>`:''}
+      ${show('brewery')?`<div class="f"><label for="e_brewery">Brasserie</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_brewery" name="bm_brewery" list="dlBrew" value="${esc(v.brewery)}" autocomplete="off"></div>`:''}
+      ${show('country')?`<div class="f"><label for="e_country">Pays d'origine</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_country" name="bm_country" list="dlCountry" value="${esc(countryName(v.country))}" autocomplete="off" placeholder="Choisir ou saisir"></div>`:''}
+      ${show('place')?`<div class="f"><label for="e_place">Lieu de dégustation</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_place" name="bm_place" list="dlPlace" value="${esc(v.place)}" autocomplete="off" placeholder="Bar, cave, ville…"></div>`:''}
+      <div class="f wide"><label for="e_geo">Position GPS (latitude, longitude)</label><div class="geo"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_geo" name="bm_geo" inputmode="text" value="${esc(geoText(v))}" autocomplete="off" placeholder="48.85661, 2.35222"><a class="btn" id="geoLink" target="_blank" rel="noopener" hidden>Voir sur la carte ${ic('ext')}</a><button type="button" class="btn" data-e="geosearch">${ic('pin')} Chercher sur la carte</button><button type="button" class="btn" id="geoHere" data-e="geohere">${ic('pin')} Ma position</button><button type="button" class="btn ghost" data-e="geoclear">Effacer</button></div><span class="hint" id="geoHint"></span></div>
+      ${show('date')?`<div class="f"><label for="e_date">Date de dégustation</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_date" name="bm_date" type="date" value="${esc(v.date||'')}" max="${today()}"></div>`:''}
+      ${show('size')?`<div class="f"><label for="e_size">Contenance</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_size" name="bm_size" list="dlSize" value="${esc(v.size)}" autocomplete="off" placeholder="33 cl" inputmode="text" onblur="this.value=sizeCl(this.value)"></div>`:''}
       <div class="f wide"><label id="packL">Conditionnement</label><div class="pack" role="group" aria-labelledby="packL">${[['pression','Pression'],['bouteille','Bouteille'],['canette','Canette']].map(([k,l])=>`<label class="ck"><input type="checkbox" name="pack" value="${k}" ${v.pack===k?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
-      ${show('abv')?`<div class="f"><label for="e_abv">Alcool</label><div class="unit"><input id="e_abv" name="abv" inputmode="decimal" value="${val(v.abv)}" placeholder="5,5"><span>% vol.</span></div></div>`:''}
-      ${show('ibu')?`<div class="f"><label for="e_ibu">Amertume</label><div class="unit"><input id="e_ibu" name="ibu" inputmode="numeric" value="${val(v.ibu)}" placeholder="35"><span>IBU</span></div></div>`:''}
-      ${show('blg')?`<div class="f"><label for="e_blg">Extrait</label><div class="unit"><input id="e_blg" name="blg" inputmode="decimal" value="${val(v.blg)}" placeholder="12"><span>°BLG</span></div></div>`:''}
-      ${show('price')?`<div class="f"><label for="e_price">Prix</label><div class="pair"><div class="unit"><input id="e_price" name="price" inputmode="decimal" value="${v.price==null?'':esc(Number(v.price).toFixed(2).replace('.',','))}" placeholder="4,50"></div><input id="e_cur" name="currency" list="dlCur" value="${esc(v.currency||'')}" aria-label="Devise" autocomplete="off"></div></div>`:''}
-      ${show('ebc')?`<div class="f wide"><label for="e_ebc">Couleur</label><div class="ebcrow"><div style="display:grid;gap:6px"><input type="range" id="e_ebcR" min="2" max="120" step="1" value="${v.ebc??20}" aria-label="Couleur EBC"><div class="ebcbar" style="background:${ebcGradient()}"></div></div><div class="unit" style="width:128px"><span class="swatch" id="ebcSw" style="margin-left:10px;background:${v.ebc!=null?ebcColor(v.ebc):'var(--surface-2)'}"></span><input id="e_ebc" name="ebc" inputmode="numeric" value="${val(v.ebc)}" placeholder="—"><span>EBC</span></div></div></div>`:''}
+      ${show('abv')?`<div class="f"><label for="e_abv">Alcool</label><div class="unit"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_abv" name="bm_abv" inputmode="decimal" value="${val(v.abv)}" placeholder="5,5"><span>% vol.</span></div></div>`:''}
+      ${show('ibu')?`<div class="f"><label for="e_ibu">Amertume</label><div class="unit"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_ibu" name="bm_ibu" inputmode="numeric" value="${val(v.ibu)}" placeholder="35"><span>IBU</span></div></div>`:''}
+      ${show('blg')?`<div class="f"><label for="e_blg">Extrait</label><div class="unit"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_blg" name="bm_blg" inputmode="decimal" value="${val(v.blg)}" placeholder="12"><span>°BLG</span></div></div>`:''}
+      ${show('price')?`<div class="f"><label for="e_price">Prix</label><div class="pair"><div class="unit"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_price" name="bm_price" inputmode="decimal" value="${v.price==null?'':esc(Number(v.price).toFixed(2).replace('.',','))}" placeholder="4,50"></div><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_cur" name="bm_currency" list="dlCur" value="${esc(v.currency||'')}" aria-label="Devise" autocomplete="off"></div></div>`:''}
+      ${show('ebc')?`<div class="f wide"><label for="e_ebc">Couleur</label><div class="ebcrow"><div style="display:grid;gap:6px"><input type="range" id="e_ebcR" min="2" max="120" step="1" value="${v.ebc??20}" aria-label="Couleur EBC"><div class="ebcbar" style="background:${ebcGradient()}"></div></div><div class="unit" style="width:128px"><span class="swatch" id="ebcSw" style="margin-left:10px;background:${v.ebc!=null?ebcColor(v.ebc):'var(--surface-2)'}"></span><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_ebc" name="bm_ebc" inputmode="numeric" value="${val(v.ebc)}" placeholder="—"><span>EBC</span></div></div></div>`:''}
       ${show('notes')?`<div class="f wide"><label for="e_notes">Notes de dégustation</label><textarea id="e_notes" name="notes" placeholder="Robe, nez, bouche, finale, accords…">${esc(v.notes)}</textarea></div>`:''}
     </div>
     ${hid.size?`<p class="muted" style="font-size:13px;margin:0">${hid.size} champ${hid.size>1?'s sont masqués':' est masqué'}. Tu peux les réafficher dans Réglages.</p>`:''}
@@ -920,7 +924,7 @@ function gsOpen(){if(GS)return;const st=gsStart();
   <form class="gs-form" id="gsForm"><input id="gsQ" type="search" placeholder="Bar, adresse, ville…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un lieu"><button class="btn" id="gsGo" type="submit">Chercher</button></form>
   <div class="gs-res" id="gsRes" aria-live="polite"></div>
   <div class="gs-map" id="gsMap"><div class="gs-tiles" id="gsTiles"></div><div class="gs-pin" aria-hidden="true"><svg viewBox="0 0 24 34" width="30" height="42"><path d="M12 33C12 33 2 20 2 12a10 10 0 0 1 20 0c0 8-10 21-10 21z" fill="#B45F06" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg></div>
-    <div class="gs-zoom"><button type="button" data-gs="zin" aria-label="Zoom avant">+</button><button type="button" data-gs="zout" aria-label="Zoom arrière">−</button></div><div class="gs-msg" id="gsMsg" hidden></div><span class="mapattr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></div>
+    <div class="gs-zoom"><button type="button" data-gs="zin" aria-label="Zoom avant">+</button><button type="button" data-gs="zout" aria-label="Zoom arrière">−</button><button type="button" data-gs="loc" aria-label="Afficher votre position" title="Afficher votre position">${ic('locate')}</button></div><div class="gs-msg" id="gsMsg" hidden></div><span class="mapattr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></div>
   <div class="gs-foot"><span class="num" id="gsCoord"></span><span class="muted">Déplace la carte : le repère indique le point retenu.</span></div>`;
   document.body.appendChild(el);
   GS={el,lat:st.lat,lng:st.lng,z:st.z,imgs:new Map(),ptr:new Map(),pick:null,tiles:true,raf:0};
@@ -933,7 +937,7 @@ function gsOpen(){if(GS)return;const st=gsStart();
   const up=e=>{GS&&GS.ptr.delete(e.pointerId);GS&&(GS.pd=0)};map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
   map.addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(t-(GS.wt||0)<180)return;GS.wt=t;gsZoom(e.deltaY<0?1:-1)},{passive:false});
   el.addEventListener('click',e=>{const b=e.target.closest('[data-gs]');if(!b)return;const k=b.dataset.gs;
-    if(k==='close')gsClose();else if(k==='zin')gsZoom(1);else if(k==='zout')gsZoom(-1);else if(k==='use')gsUse();
+    if(k==='close')gsClose();else if(k==='loc')getPos(b,(la,lo)=>{if(!GS)return;GS.me={la,lo};GS.lat=la;GS.lng=lo;GS.z=16;GS.pick=null;gsDraw()});else if(k==='zin')gsZoom(1);else if(k==='zout')gsZoom(-1);else if(k==='use')gsUse();
     else if(k==='res'){const r=GS.results[+b.dataset.i];GS.pick=r;GS.lat=+r.lat;GS.lng=+r.lon;let z=15;const bb=r.boundingbox;if(bb){const span=Math.max(Math.abs(bb[3]-bb[2]),Math.abs(bb[1]-bb[0])*1.6);z=Math.max(5,Math.min(17,Math.round(Math.log2(360/Math.max(span,.0005))+1)))}GS.z=z;
       $$('#gsRes .gs-r').forEach(x=>x.setAttribute('aria-pressed',x===b));gsDraw()}});
   $('#gsForm').addEventListener('submit',e=>{e.preventDefault();gsSearch($('#gsQ').value)});
@@ -949,6 +953,7 @@ function gsDraw(){if(!GS)return;cancelAnimationFrame(GS.raf);GS.raf=requestAnima
       if(!im){im=new Image();im.referrerPolicy='strict-origin-when-cross-origin';im.alt='';im.draggable=false;im.src=TILEURL(z,wx,ty);im.className='gs-t';box.appendChild(im);GS.imgs.set(key,im)}
       im.style.left=Math.round(tx*TW-(cx-w/2))+'px';im.style.top=Math.round(ty*TW-(cy-h/2))+'px'}}
   GS.imgs.forEach((im,k)=>{if(!need.has(k)){im.remove();GS.imgs.delete(k)}});
+  let me=box.parentNode.querySelector('.gs-me');if(GS.me){const[mx,my]=gsPx(GS.me.la,GS.me.lo,z);if(!me){me=document.createElement('div');me.className='gs-me';box.parentNode.appendChild(me)}me.style.left=(w/2+mx-cx)+'px';me.style.top=(h/2+my-cy)+'px'}else if(me)me.remove();
   $('#gsCoord').textContent=GS.lat.toFixed(5)+', '+GS.lng.toFixed(5)})}
 async function gsSearch(q){q=String(q||'').trim();if(q.length<2)return;const res=$('#gsRes'),go=$('#gsGo');
   const wait=1100-(Date.now()-gsLast);if(wait>0)await new Promise(r=>setTimeout(r,wait));gsLast=Date.now();if(!GS)return;
@@ -1048,19 +1053,19 @@ function acShow(el){if(!acTouch())return;const dl=document.getElementById(AC_MAP
   let list=q?all.filter(v=>norm(v).includes(q)&&norm(v)!==q):all;
   if(q)list.sort((a,b)=>(norm(b).startsWith(q)-norm(a).startsWith(q))||a.localeCompare(b,'fr'));
   if(!list.length){acClose();return}
-  if(!acBox){acBox=document.createElement('div');acBox.className='acbox';acBox.setAttribute('role','listbox');document.body.appendChild(acBox)}
+  const host=el.closest('.f')||el.parentNode;
+  if(acBox&&acBox.parentNode!==host)acClose();
+  const first=!acBox;
+  if(!acBox){acBox=document.createElement('div');acBox.className='acbox';acBox.setAttribute('role','listbox');host.appendChild(acBox)}
   acEl=el;acBox.innerHTML=list.slice(0,60).map(v=>`<button type="button" role="option" class="acopt">${esc(v)}</button>`).join('');
-  const r=el.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:innerHeight,room=vh-r.bottom-8,up=room<150&&r.top>room;
-  const h=Math.min(220,Math.max(120,up?r.top-12:room));
-  const top=up?Math.max(8,r.top-4-Math.min(h,list.length*44+8)):r.bottom+4;
-  Object.assign(acBox.style,{left:r.left+'px',width:r.width+'px',maxHeight:h+'px',top:top+'px'})}
+  /* la liste est dans le flux, juste sous le champ ; on remonte le champ en haut de l'écran pour qu'elle reste visible au-dessus du clavier */
+  if(first)setTimeout(()=>{if(acBox&&acEl===el)host.scrollIntoView({block:'start',behavior:'smooth'})},120)}
 document.addEventListener('focusin',e=>{const el=e.target;if(el&&AC_MAP[el.id]&&acTouch()){el.removeAttribute('list');acShow(el)}});
 document.addEventListener('input',e=>{const el=e.target;if(el&&AC_MAP[el.id]&&acTouch()&&e.isTrusted!==false)acShow(el)});
 document.addEventListener('pointerdown',e=>{const o=e.target.closest&&e.target.closest('.acopt');if(o&&acEl){e.preventDefault();const el=acEl;el.value=o.textContent;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));acClose();return}
   if(!(e.target.closest&&e.target.closest('.acbox'))&&e.target!==acEl)acClose()},true);
 document.addEventListener('focusout',e=>{if(acEl&&e.target===acEl)setTimeout(()=>{if(document.activeElement!==acEl)acClose()},150)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')acClose()});
-document.addEventListener('scroll',e=>{if(acEl&&!(e.target.closest&&e.target.closest('.acbox')))acShow(acEl)},true);
 document.addEventListener('change',e=>{const c=e.target;if(c&&c.matches&&c.matches('input[name=pack]')&&c.checked)document.querySelectorAll('input[name=pack]').forEach(o=>{if(o!==c)o.checked=false;});if(c&&c.matches&&c.matches('input[name=pack]')&&typeof updDup==='function')updDup()});
 async function saveEditor(){
   const g=id=>{const el=$('#'+id);return el?el.value.trim():undefined};
@@ -1093,26 +1098,45 @@ async function saveEditor(){
 }
 
 /* ---------- statistics ---------- */
-function topN(key,n=5,mapName=v=>v){const m=new Map();S.beers.forEach(b=>{const v=b[key];if(v==null||String(v).trim()==='')return;const k=norm(v).trim();const e=m.get(k)||{label:mapName(String(v).trim()),code:v,n:0};e.n++;m.set(k,e)});return[...m.values()].sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'fr')).slice(0,n)}
+/* ---- période des statistiques ---- */
+const isoD=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function statRange(){const p=S.settings.statP||{m:'all'},t=new Date();
+  if(p.m==='all')return null;
+  if(/^y\d{4}$/.test(p.m)){const y=p.m.slice(1);return{from:y+'-01-01',to:y+'-12-31'}}
+  if(/^m\d+$/.test(p.m)){const n=+p.m.slice(1),f=new Date(t.getFullYear(),t.getMonth()-n,t.getDate());return{from:isoD(f),to:isoD(t)}}
+  if(p.m==='custom')return{from:p.from||'',to:p.to||''};return null}
+function statBeers(){const r=statRange();if(!r)return S.beers;return S.beers.filter(b=>b.date&&(!r.from||b.date>=r.from)&&(!r.to||b.date<=r.to))}
+function statBarHTML(n){const p=S.settings.statP||{m:'all'},yr=new Date().getFullYear(),ys=[...new Set(S.beers.map(b=>(b.date||'').slice(0,4)).filter(Boolean).concat(String(yr)))].sort().reverse();
+  const opts=[['all','Toute la collection'],...ys.map(y=>['y'+y,y==yr?`Cette année (${y})`:`Année ${y}`]),['m3','3 derniers mois'],['m6','6 derniers mois'],['m12','12 derniers mois'],['custom','Période personnalisée…']];
+  const r=statRange();
+  return `<section class="panel statbar" aria-label="Période des statistiques"><div class="fgrid"><div class="f"><label for="st_p">Période</label><select class="sel" id="st_p">${opts.map(([v,l])=>`<option value="${v}" ${p.m===v?'selected':''}>${l}</option>`).join('')}</select></div>
+    ${p.m==='custom'?`<div class="f"><label for="st_from">Du</label><input type="date" id="st_from" value="${esc(p.from||'')}"></div><div class="f"><label for="st_to">Au</label><input type="date" id="st_to" value="${esc(p.to||'')}"></div>`:''}</div>
+    ${r?`<p class="muted" style="margin:0;font-size:13.5px"><b class="num" style="color:var(--fg)">${n}</b> bière${n>1?'s':''} sur ${S.beers.length}${r.from||r.to?` · ${r.from?'du '+esc(fmtDate(r.from)):''}${r.to?' au '+esc(fmtDate(r.to)):''}`:''}</p>`:''}</section>`}
+function bindStatBar(){const sel=$('#st_p');if(!sel)return;const set=o=>{S.settings.statP=o;saveSettings();renderStats()};
+  sel.onchange=()=>{const m=sel.value,o={m};if(m==='custom'){const y=new Date().getFullYear();o.from=(S.settings.statP&&S.settings.statP.from)||y+'-01-01';o.to=(S.settings.statP&&S.settings.statP.to)||isoD(new Date())}set(o)};
+  const f=$('#st_from'),t=$('#st_to');if(f)f.onchange=()=>set({m:'custom',from:f.value,to:t.value});if(t)t.onchange=()=>set({m:'custom',from:f.value,to:t.value})}
+function topN(key,n=5,mapName=v=>v){const m=new Map();statBeers().forEach(b=>{const v=b[key];if(v==null||String(v).trim()==='')return;const k=norm(v).trim();const e=m.get(k)||{label:mapName(String(v).trim()),code:v,n:0};e.n++;m.set(k,e)});return[...m.values()].sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'fr')).slice(0,n)}
 const PACKL={pression:'Pression',bouteille:'Bouteille',canette:'Canette'};
 const packOf=b=>b.pack&&PACKL[b.pack]?b.pack:(/\s-\s*pression\s*$/i.test(b.name||'')?'pression':'');
 function barsHTML(items,opt={}){if(!items.length)return`<p class="muted" style="margin:0">${opt.empty||'Pas encore de données.'}</p>`;const max=Math.max(...items.map(i=>i.n),1);
   return `<div class="bars">${items.map(i=>`<div class="bar"><span class="lbl" title="${esc(i.label)}">${i.pre||''}${esc(i.label)}</span><span class="trk"><span class="fill" style="width:${i.n/max*100}%;${i.color?`background:${i.color}`:''}"></span></span><span class="v">${i.n}</span></div>`).join('')}</div>`}
-function ranges(key,edges,fmt){const out=edges.map((e,i)=>({label:fmt(e,edges[i+1]),n:0,lo:e,hi:edges[i+1]}));S.beers.forEach(b=>{const v=b[key];if(v==null)return;const r=out.find(o=>v>=o.lo&&(o.hi==null||v<o.hi));if(r)r.n++});return out}
+function ranges(key,edges,fmt){const out=edges.map((e,i)=>({label:fmt(e,edges[i+1]),n:0,lo:e,hi:edges[i+1]}));statBeers().forEach(b=>{const v=b[key];if(v==null)return;const r=out.find(o=>v>=o.lo&&(o.hi==null||v<o.hi));if(r)r.n++});return out}
 function renderStats(){
   if(!S.beers.length){$('#main').innerHTML=`<div class="view"><div class="empty">${glassSVG(60)}<h2>Les statistiques arrivent avec ta première bière</h2><button class="btn primary" data-act="add">${ic('plus')} Ajouter une bière</button><p class="fact"><b>Le saviez-vous ?</b> ${esc(fact())}</p></div></div>`;return}
-  const c=counts(S.beers),rated=S.beers.filter(b=>b.rating!=null);const avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:null;
-  const days=new Set(S.beers.map(b=>b.date).filter(Boolean));
+  if(!statBeers().length){$('#main').innerHTML=`<div class="view">${statBarHTML(0)}<div class="empty"><h2>Aucune bière sur cette période</h2><p class="muted">Choisis une autre période.</p><button class="btn" id="st_all">Toute la collection</button></div></div>`;bindStatBar();$('#st_all').onclick=()=>{S.settings.statP={m:'all'};saveSettings();renderStats()};return}
+  const c=counts(statBeers()),rated=statBeers().filter(b=>b.rating!=null);const avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:null;
+  const days=new Set(statBeers().map(b=>b.date).filter(Boolean));
   const best=sorted(rated).sort((a,b)=>b.rating-a.rating)[0],worst=[...rated].sort((a,b)=>a.rating-b.rating)[0];
   const abv=ranges('abv',[0,4,5,6,7,8,10,null],(a,b)=>b==null?`${a} % et +`:`${a} – ${b} %`);
   const ibu=ranges('ibu',[0,20,40,60,80,null],(a,b)=>b==null?`${a} IBU et +`:`${a} – ${b} IBU`);
   const blg=ranges('blg',[0,10,12,14,16,20,null],(a,b)=>b==null?`${a} °BLG et +`:`${a} – ${b} °BLG`);
-  const ebc=[['Blonde',0,12,8],['Dorée',12,20,16],['Ambrée',20,40,30],['Brune',40,70,55],['Noire',70,null,90]].map(([l,lo,hi,mid])=>({label:l,n:S.beers.filter(b=>b.ebc!=null&&b.ebc>=lo&&(hi==null||b.ebc<hi)).length,color:ebcColor(mid),pre:`<span class="swatch" style="background:${ebcColor(mid)}"></span>`}));
+  const ebc=[['Blonde',0,12,8],['Dorée',12,20,16],['Ambrée',20,40,30],['Brune',40,70,55],['Noire',70,null,90]].map(([l,lo,hi,mid])=>({label:l,n:statBeers().filter(b=>b.ebc!=null&&b.ebc>=lo&&(hi==null||b.ebc<hi)).length,color:ebcColor(mid),pre:`<span class="swatch" style="background:${ebcColor(mid)}"></span>`}));
   const rdist=[5,4.5,4,3.5,3,2.5,2,1.5,1,.5,0].map(r=>({label:fmtNum(r)+' ★',n:rated.filter(b=>b.rating===r).length})).filter(x=>x.n);
-  const pk=['pression','bouteille','canette'].map(k=>({label:PACKL[k],n:S.beers.filter(b=>packOf(b)===k).length}));
+  const pk=['pression','bouteille','canette'].map(k=>({label:PACKL[k],n:statBeers().filter(b=>packOf(b)===k).length}));
   const hasAny=a=>a.some(x=>x.n);
   if(!S.calMonth){const d=S.beers.map(b=>b.date).filter(Boolean).sort().pop();const base=d?new Date(d+'T00:00'):new Date();S.calMonth=new Date(base.getFullYear(),base.getMonth(),1)}
   $('#main').innerHTML=`<div class="view">
+    ${statBarHTML(statBeers().length)}
     <div class="kpis">${[[c.beers,'bières'],[c.breweries,'brasseries'],[c.styles,'styles'],[c.countries,'pays'],[c.places,'lieux'],[days.size,'jours actifs'],[avg==null?'—':fmtNum(avg,2),'note moyenne']].map(([n,l])=>`<div><b class="num">${n}</b><span>${l}</span></div>`).join('')}</div>
     <div class="two">
       <section class="panel"><div class="panel-head"><h2>Ton activité</h2><div class="calhead"><button class="iconbtn" data-cal="-1" aria-label="Mois précédent">${ic('back')}</button><h3><button type="button" class="calt" id="calT" aria-haspopup="true" aria-expanded="false" aria-label="Choisir un mois ou une année"></button></h3><button class="iconbtn" data-cal="1" aria-label="Mois suivant">${ic('next')}</button></div></div><div id="cal"></div><div id="calDay"></div></section>
@@ -1132,7 +1156,7 @@ function renderStats(){
     </div>
     <p class="fact" style="text-align:center"><b>Le saviez-vous ?</b> ${esc(fact())}</p>
   </div>`;
-  drawCal();drawStatMap();
+  drawCal();drawStatMap();bindStatBar();
   $$('[data-cal]').forEach(b=>b.onclick=()=>calGo(new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+ +b.dataset.cal,1)));
   $('#calT').onclick=()=>{S.calPick=!S.calPick;S.calYear=S.calMonth.getFullYear();drawCal()};
   bindCal()}
@@ -1167,7 +1191,7 @@ function drawCal(){const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
   $$('#cal [data-day]').forEach(b=>b.onclick=()=>{S.calDay=S.calDay===b.dataset.day?null:b.dataset.day;drawCal()});
   const list=S.calDay?S.beers.filter(b=>b.date===S.calDay):[];
   $('#calDay').innerHTML=S.calDay?`<div class="daylist"><div class="eyebrow">${esc(fmtDate(S.calDay))}</div>${list.length?list.map(rowHTML).join(''):'<p class="muted" style="margin:0">Aucune bière ce jour-là.</p>'}</div>`:''}
-function statMapSVG(w){const cnt={};S.beers.forEach(b=>{const c=(b.country||'').toUpperCase();if(CBY[c])cnt[c]=(cnt[c]||0)+1});const has=new Set(Object.keys(cnt).map(k=>k.split('_')[0]));
+function statMapSVG(w){const cnt={};statBeers().forEach(b=>{const c=(b.country||'').toUpperCase();if(CBY[c])cnt[c]=(cnt[c]||0)+1});const has=new Set(Object.keys(cnt).map(k=>k.split('_')[0]));
   let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;w.items.forEach(i=>{X0=Math.min(X0,i.bb[0]);Y0=Math.min(Y0,i.bb[1]);X1=Math.max(X1,i.bb[2]);Y1=Math.max(Y1,i.bb[3])});
   const pad=(X1-X0)*.01,r0=(X1-X0)/120;
   const paths=w.items.map(i=>`<path class="country ${has.has(i.code)?'has':''}" d="${i.path}"/>`).join('');
@@ -1263,7 +1287,7 @@ function renderMap(){
   const why={gps:'n\'a pas de position GPS. Ouvre la fiche et ajoute-en une.',pays:'n\'a pas de pays d\'origine renseigné.',lieu:'a un lieu de dégustation que je ne sais pas placer. Ajoute un GPS à une bière de ce lieu pour qu\'il apparaisse.'}[mode];
   $('#main').innerHTML=`<div class="view"><div class="toolbar"><div class="count num">${placed}<small>/ ${S.beers.length} bières sur la carte</small></div><div class="seg" role="group" aria-label="Positionner les bières par">${MODES.map(([k,l])=>`<button class="btn ghost" data-mapmode="${k}" aria-pressed="${k===mode}" style="${k===mode?'background:var(--surface-2);color:var(--accent)':''}">${l}</button>`).join('')}</div></div>
    <div class="mapbox" id="mapBox"><svg id="mapSvg" role="img" aria-label="Carte interactive des bières"></svg><svg id="mapOv" aria-hidden="false"></svg>
-    <div class="mapctl"><button data-z="in" aria-label="Zoom avant">${ic('plus2')}</button><button data-z="out" aria-label="Zoom arrière">${ic('minus')}</button><button data-z="fit" aria-label="Tout afficher">${ic('fit')}</button></div>
+    <div class="mapctl"><button data-z="in" aria-label="Zoom avant">${ic('plus2')}</button><button data-z="out" aria-label="Zoom arrière">${ic('minus')}</button><button data-z="fit" aria-label="Tout afficher">${ic('fit')}</button><button data-z="loc" aria-label="Afficher votre position" title="Afficher votre position">${ic('locate')}</button></div>
     <div class="mapnote" id="mapNote">Chargement du fond de carte…</div><div class="mapattr" id="mapAttr" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div></div>
    <div id="mapSel"></div>
    ${un?`<p class="muted" style="margin:0;font-size:13.5px">${un} bière${un>1?'s':''} non placée${un>1?'s':''}. ${{gps:'Elles n\'ont pas de position GPS : ouvre la fiche pour en ajouter une.',pays:'Elles n\'ont pas de pays d\'origine renseigné.',lieu:'Leur lieu de dégustation est vide ou inconnu. Renseigne-le, ou ajoute un GPS à une bière du même lieu.'}[mode]}</p>`:''}</div>`;
@@ -1272,6 +1296,14 @@ function renderMap(){
     probeTiles().then(ok=>{if(route()!=='carte')return;if(ok){showTiles();return}
       loadWorld().then(w=>{if(route()!=='carte'||MAP.geo.tiles)return;MAP.geo=w||FALLBACK;const n=$('#mapNote');if(n){if(w)n.hidden=true;else n.textContent="Fond de carte indisponible : affichage simplifié (grille et marqueurs seulement)."}initMap()})})}}
 function mapView(){const box=$('#mapBox');const cw=box.clientWidth||360,ch=box.clientHeight||400,g=MAP.geo;const w=g.W/MAP.k,h=w*ch/cw;return{cw,ch,w,h,x0:MAP.cx-w/2,y0:MAP.cy-h/2,s:w/cw}}
+/* ---- ma position ---- */
+function getPos(btn,ok){if(!navigator.geolocation){toast("La géolocalisation n'est pas disponible sur cet appareil");return}
+  if(btn)btn.disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{if(btn)btn.disabled=false;ok(p.coords.latitude,p.coords.longitude)},err=>{if(btn)btn.disabled=false;toast(err&&err.code===1?"Autorise l'accès à ta position dans le navigateur pour utiliser ce bouton":"Position introuvable pour le moment. Réessaie, de préférence dehors ou avec le GPS activé.")},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+function meMarker(g,v){if(!MAP.me)return '';const[x,y]=g.proj(MAP.me.la,MAP.me.lo),px=(x-v.x0)/v.s,py=(y-v.y0)/v.s;if(px<-20||py<-20||px>v.cw+20||py>v.ch+20)return '';
+  return `<g class="me" transform="translate(${px.toFixed(2)} ${py.toFixed(2)})" style="pointer-events:none"><circle r="16" fill="#2F7CF6" opacity=".18"/><circle r="8" fill="#2F7CF6" stroke="#fff" stroke-width="3"/></g>`}
+function locateMap(btn){getPos(btn,(la,lo)=>{const g=MAP.geo;if(!g||!$('#mapBox'))return;MAP.me={la,lo};const[x,y]=g.proj(la,lo),box=$('#mapBox'),cw=box.clientWidth||360;
+  MAP.k=g.tiles?Math.min(g.maxK||200,TW*Math.pow(2,14)/cw):Math.min(g.maxK||200,12);MAP.cx=x;MAP.cy=y;clampMap();drawMap()})}
 function fitMap(){const g=MAP.geo,P=mapPoints().map(p=>g.proj(p.la,p.lo));
   if(!P.length){MAP.k=1;MAP.cx=g.W/2;MAP.cy=g.H/2;return}
   const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),bx=[Math.min(...xs),Math.max(...xs)],by=[Math.min(...ys),Math.max(...ys)];
@@ -1293,7 +1325,7 @@ function drawMap(){const svg=$('#mapSvg');if(!svg)return;const g=MAP.geo,v=mapVi
   const selKey=MAP.sel?MAP.sel.join('|'):'';
   const ov=$('#mapOv');ov.setAttribute('viewBox',`0 0 ${v.cw} ${v.ch}`);
   ov.innerHTML=MAP.groups.map((c,i)=>{const px=(c.x-v.x0)/v.s,py=(c.y-v.y0)/v.s;const n=c.items.length,r=n>1?13+Math.min(10,Math.log2(n)*2.2):9;const ids=c.items.map(p=>p.b.id).sort().join('|');
-    return`<g class="mk ${c.approx?'approx':''} ${ids===selKey?'sel':''}" data-i="${i}" transform="translate(${px.toFixed(2)} ${py.toFixed(2)})"><circle r="${r}"/>${n>1?`<text>${n}</text>`:''}<title>${n>1?n+' bières':esc(c.items[0].b.name)}</title></g>`}).join('')}
+    return`<g class="mk ${c.approx?'approx':''} ${ids===selKey?'sel':''}" data-i="${i}" transform="translate(${px.toFixed(2)} ${py.toFixed(2)})"><circle r="${r}"/>${n>1?`<text>${n}</text>`:''}<title>${n>1?n+' bières':esc(c.items[0].b.name)}</title></g>`}).join('')+meMarker(g,v)}
 function drawSel(){const el=$('#mapSel');if(!el)return;
   if(!MAP.sel){el.innerHTML='<p class="muted" style="margin:0;font-size:13.5px">Touche un marqueur pour voir les bières de cet endroit. Glisse pour déplacer la carte, pince ou molette pour zoomer.</p>';return}
   const list=MAP.sel.map(id=>S.beers.find(b=>b.id===id)).filter(Boolean);
@@ -1312,7 +1344,7 @@ function zoomMap(f,cx,cy){const v=mapView(),box=$('#mapBox').getBoundingClientRe
   document.addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#mapBox')){e.preventDefault();zoomMap(Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY)}},{passive:false});
   document.addEventListener('click',e=>{const mm=e.target.closest&&e.target.closest('[data-mapmode]');if(mm){MAP.mode=mm.dataset.mapmode;MAP.sel=null;renderMap();return}
     const z=e.target.closest&&e.target.closest('.mapctl [data-z]');
-    if(z){const k=z.dataset.z;if(k==='in')zoomMap(1.6);else if(k==='out')zoomMap(1/1.6);else{fitMap();drawMap()}return}
+    if(z){const k=z.dataset.z;if(k==='in')zoomMap(1.6);else if(k==='out')zoomMap(1/1.6);else if(k==='loc')locateMap(z);else{fitMap();drawMap()}return}
     const mk=e.target.closest&&e.target.closest('#mapOv .mk');if(!mk||moved>6)return;const c=MAP.groups[+mk.dataset.i];if(!c)return;
     MAP.sel=c.items.map(p=>p.b.id);drawSel();
     if(c.items.length>1&&MAP.k<(MAP.geo.maxK||200)*.75){const same=c.items.every(p=>p.la===c.items[0].la&&p.lo===c.items[0].lo);if(!same){MAP.cx=c.x;MAP.cy=c.y;zoomMap(2.2)}else drawMap()}else drawMap();
@@ -1365,7 +1397,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.10 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.11 · fonctionne hors ligne, sans compte</p>
   </div>`;
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
