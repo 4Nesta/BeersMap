@@ -140,7 +140,9 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overflow-x:hidden;max-width:100vw;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px)}
 .sheet.ed{z-index:55}
-#dups{z-index:45}
+#dups,#harm{z-index:45}
+.hmv{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 8px}.hmv .ck{min-width:0;flex:1}.hmv .btn{padding:5px 10px;font-size:13px;flex:none}
+.hmall summary{cursor:pointer}
 .dupbox{display:grid;gap:8px;background:var(--accent-soft);border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .dupbox h4{margin:0;font-size:14px}.dupbox .muted{margin:0;font-size:12.5px}
 .dupitem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -198,7 +200,7 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 .slot .tools .ic{width:17px;height:17px}
 .slot .main{position:absolute;top:6px;left:6px;font:600 10px var(--mono);text-transform:uppercase;background:var(--accent);color:var(--accent-ink);padding:2px 6px;border-radius:5px}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 14px}
-.acbox{position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:190px;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px}.acopt{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;min-height:44px;padding:10px 12px;border-radius:8px}.acopt:active{background:var(--surface-2)}
+.acbox{position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:150px;scroll-margin-top:110px;scroll-margin-bottom:10px;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px}.acopt{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;min-height:44px;padding:10px 12px;border-radius:8px}.acopt:active{background:var(--surface-2)}
 .f{display:grid;gap:5px;min-width:0;position:relative;scroll-margin-top:84px}
 .f.wide{grid-column:1/-1}
 .f label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
@@ -354,7 +356,16 @@ html,body{overflow-x:hidden}
 .mapnote{position:absolute;left:10px;bottom:10px;right:64px;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
 .maptools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.maptools label{display:flex;gap:8px;align-items:center;font-size:14px}.maptools input{accent-color:var(--accent);width:17px;height:17px}
 /* settings */
-.set{display:grid;gap:14px}
+.set{display:grid;gap:0}
+.sethead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% + 16px);margin:-8px -8px;padding:8px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:10px;cursor:pointer;min-height:44px}
+.sethead h2{margin:0}.sethead:hover{background:var(--surface-2)}.sethead:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sethead .chev{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--muted);border:1px solid var(--line);background:var(--surface)}
+.sethead:hover .chev{color:var(--accent);border-color:var(--accent)}
+.sethead .chev svg{width:18px;height:18px;transition:transform .25s ease}.sethead[aria-expanded=true] .chev svg{transform:rotate(180deg)}
+.setwrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease}.setwrap.closed{grid-template-rows:0fr}
+.setbody{min-height:0;overflow:hidden;display:grid;gap:14px;align-content:start}.setbody>:first-child{margin-top:14px}
+.setwrap.closed .setbody{visibility:hidden;transition:visibility 0s .28s}
+@media (prefers-reduced-motion:reduce){.setwrap,.sethead .chev svg{transition:none}}
 .setrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:12px;align-items:center}
 .setrow p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .setrow b{font-weight:600}
@@ -384,6 +395,7 @@ html,body{overflow-x:hidden}
 <section class="sheet" id="detail" hidden aria-label="Fiche bière"></section>
 <section class="sheet ed" id="editor" hidden aria-label="Édition"></section>
 <section class="sheet" id="dups" hidden aria-label="Doublons"></section>
+<section class="sheet" id="harm" hidden aria-label="Harmoniser les noms"></section>
 <div class="viewer" id="viewer" hidden></div>
 <div class="cropper" id="cropper" hidden></div>
 <div class="dlg" id="dlg" hidden></div>
@@ -555,9 +567,9 @@ const FKEYS=['country','style','brewery','rating','size','pack','from','to'];
 const fActive=()=>FKEYS.filter(k=>S.f[k]).length;
 const sizeKey=b=>norm(b.size).replace(/\s+/g,'');
 function passF(b,skip){const f=S.f;
-  if(skip!=='country'&&f.country&&(b.country||'').toUpperCase()!==f.country)return false;
-  if(skip!=='style'&&f.style&&norm(b.style).trim()!==f.style)return false;
-  if(skip!=='brewery'&&f.brewery&&norm(b.brewery).trim()!==f.brewery)return false;
+  if(skip!=='country'&&f.country&&(f.country==='_none'?!!(b.country||'').trim():(b.country||'').toUpperCase()!==f.country))return false;
+  if(skip!=='style'&&f.style&&(f.style==='_none'?!!norm(b.style).trim():norm(b.style).trim()!==f.style))return false;
+  if(skip!=='brewery'&&f.brewery&&(f.brewery==='_none'?!!norm(b.brewery).trim():norm(b.brewery).trim()!==f.brewery))return false;
   if(skip!=='rating'&&f.rating){if(f.rating==='none'){if(b.rating!=null)return false}else if(b.rating==null||b.rating<+f.rating)return false}
   if(skip!=='size'&&f.size){const k=sizeKey(b);if(f.size==='_none'?!!k:k!==f.size)return false}
   if(skip!=='pack'&&f.pack){const k=packOf(b);if(f.pack==='_none'?!!k:k!==f.pack)return false}
@@ -569,23 +581,24 @@ function filtered(){const q=norm(S.q).trim();const words=q?q.split(/\s+/):[];
 /* options d'un filtre : valeurs présentes dans la collection, avec le nombre de bières (compte tenu des AUTRES filtres) */
 function fOptions(k){const m=new Map(),keyOf={country:b=>(b.country||'').toUpperCase(),style:b=>norm(b.style).trim(),brewery:b=>norm(b.brewery).trim(),size:b=>sizeKey(b)}[k];
   const lab={country:b=>countryName(b.country),style:b=>String(b.style||'').trim(),brewery:b=>String(b.brewery||'').trim(),size:b=>String(b.size||'').trim()}[k];
-  S.beers.forEach(b=>{const key=keyOf(b);if(!key)return;const e=m.get(key)||{key,label:lab(b),n:0};if(passF(b,k))e.n++;m.set(key,e)});
-  return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,'fr',{numeric:true}))}
-function filtersHTML(){const f=S.f,opt=(k,all)=>`<option value="">${all}</option>`+fOptions(k).map(o=>`<option value="${esc(o.key)}" ${f[k]===o.key?'selected':''}>${esc(o.label)} (${o.n})</option>`).join('');
+  S.beers.forEach(b=>{let key=keyOf(b);if(!key)key='_none';const e=m.get(key)||{key,label:key==='_none'?(k==='brewery'||k==='size'?'Non précisée':'Non précisé'):lab(b),n:0};if(passF(b,k))e.n++;m.set(key,e)});
+  return [...m.values()].sort((a,b)=>(a.key==='_none')-(b.key==='_none')||a.label.localeCompare(b.label,'fr',{numeric:true}))}
+function filtersHTML(){const f=S.f,VS={style:hmVarKeys('style'),brewery:hmVarKeys('brewery')},opt=(k,all)=>`<option value="">${all}</option>`+fOptions(k).map(o=>`<option value="${esc(o.key)}" ${f[k]===o.key?'selected':''}>${esc(o.label)}${VS[k]&&VS[k].has(o.key)?' ≈':''} (${o.n})</option>`).join('');
   const nb=(k,fn)=>S.beers.filter(b=>passF(b,k)&&fn(b)).length;
   const sel=(id,label,inner)=>`<div class="f"><label for="${id}">${label}</label><select class="sel" id="${id}" data-f="${id.slice(2)}">${inner}</select></div>`;
-  const hasNoSize=S.beers.some(b=>!sizeKey(b)),pkOpts=[['pression','Pression'],['bouteille','Bouteille'],['canette','Canette'],['_none','Non précisé']];
+  const pkOpts=[['pression','Pression'],['bouteille','Bouteille'],['canette','Canette'],['_none','Non précisé']];
   return `<section class="panel filters" id="fPanel" aria-label="Filtres">
     <div class="fgrid">
       ${sel('f_country','Pays',opt('country','Tous les pays'))}
       ${sel('f_style','Style',opt('style','Tous les styles'))}
       ${sel('f_brewery','Brasserie',opt('brewery','Toutes les brasseries'))}
       ${sel('f_rating','Note',`<option value="">Toutes</option>${[5,4,3,2,1].map(r=>`<option value="${r}" ${f.rating==r?'selected':''}>${r===5?'5 ★ seulement':r+' ★ et plus'}</option>`).join('')}<option value="none" ${f.rating==='none'?'selected':''}>Non notées</option>`)}
-      ${sel('f_size','Contenance',opt('size','Toutes')+(hasNoSize?`<option value="_none" ${f.size==='_none'?'selected':''}>Non précisée</option>`:''))}
+      ${sel('f_size','Contenance',opt('size','Toutes'))}
       ${sel('f_pack','Conditionnement',`<option value="">Tous</option>`+pkOpts.map(([k,l])=>`<option value="${k}" ${f.pack===k?'selected':''}>${l} (${nb('pack',b=>k==='_none'?!packOf(b):packOf(b)===k)})</option>`).join(''))}
       <div class="f"><label for="f_from">Dégustée depuis le</label><input type="date" id="f_from" data-f="from" value="${esc(f.from||'')}"></div>
       <div class="f"><label for="f_to">Jusqu'au</label><input type="date" id="f_to" data-f="to" value="${esc(f.to||'')}"></div>
     </div>
+    ${(VS.style.size||VS.brewery.size)?`<p class="muted" style="margin:6px 0 0;font-size:12px">≈ : nom proche d'un autre (Réglages › Harmoniser les noms).</p>`:''}
     <div class="fbar"><div class="fq" id="fYear" role="group" aria-label="Raccourcis de période">${(()=>{const ys=[...new Set(S.beers.map(b=>(b.date||'').slice(0,4)).filter(Boolean))].sort().reverse().slice(0,6);return ys.map(y=>`<button type="button" class="chipb" data-fy="${y}" aria-pressed="${f.from===y+'-01-01'&&f.to===y+'-12-31'}">${y}</button>`).join('')})()}</div>
     <button type="button" class="btn ghost" data-act="fclear" ${fActive()?'':'disabled'}>Réinitialiser les filtres</button></div></section>`}
 async function makeThumb(blob,r){let src;try{src=await createImageBitmap(blob)}catch(e){src=await loadImg(urlOf(blob))}
@@ -705,6 +718,81 @@ document.addEventListener('click',async e=>{
 
 
 /* ---------- Compléter depuis Untappd (texte collé par l'utilisateur) ---------- */
+/* ---------- harmoniser les noms ---------- */
+const HM_BSTOP=new Set('brasserie brasseries microbrasserie brouwerij brouwerijen brewery breweries brewing brewer brauerei brewhouse cervecera cerveceria birrificio abbaye abbey abdij bieres biere beer beers de du des la le les the and et d l co company cie sa nv bv ltd inc gmbh sas sarl of van den der het'.split(' '));
+const HM_SST=new Set('style bier biere beer bieres de the and et'.split(' '));
+const HM_SYN=[['india pale ale','ipa'],['imperial','double'],['blonde','golden'],['blond','golden'],['triple','tripel'],['tripple','tripel'],['brune','brown'],['ambree','amber'],['rousse','red'],['blanche','witbier'],['pilsener','pilsner'],['pilsen','pilsner'],['pils','pilsner'],['weissbier','hefeweizen'],['weizen','hefeweizen']];
+const hmN=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim();
+function hmSynMap(){const m={};String(S.settings.hmSyn||'').split('\n').forEach(l=>{const p=l.split('=');if(p.length===2){const a=hmN(p[0]),b=hmN(p[1]);if(a&&b)m[a]=b}});return m}
+function hmKey(kind,s){let t=hmN(s);if(!t)return '';
+  if(kind==='brewery'){const k=t.split(' ').filter(x=>x&&!HM_BSTOP.has(x));return k.length?k.join(' '):t}
+  const um=hmSynMap();if(um[t])t=um[t];t=' '+t+' ';HM_SYN.forEach(([a,b])=>{t=t.replace(new RegExp(' '+a+' ','g'),' '+b+' ')});
+  let k=[...new Set(t.trim().split(' ').filter(x=>x&&!HM_SST.has(x)))];if(k.length>1)k=k.filter(x=>x!=='ale');return k.sort().join(' ')||t.trim()}
+function hmEntries(kind){const m=new Map();S.beers.forEach(b=>{const nm=String(b[kind]||'').trim();if(!nm)return;let e=m.get(nm);if(!e){e={name:nm,n:0,cc:new Set(),key:hmKey(kind,nm)};m.set(nm,e)}e.n++;if(b.country)e.cc.add(String(b.country).toUpperCase())});return [...m.values()]}
+const hmClose=(kind,a,b)=>a.length>=(kind==='brewery'?5:7)&&b.length>=5&&Math.abs(a.length-b.length)<=2&&simil(a,b)>=(kind==='brewery'?.86:.9);
+function hmGroups(kind,withIgnored){
+  const E=hmEntries(kind),p=E.map((_,i)=>i),f=i=>{while(p[i]!==i){p[i]=p[p[i]];i=p[i]}return i};
+  const compat=(a,b)=>kind!=='brewery'||!a.cc.size||!b.cc.size||[...a.cc].some(c=>b.cc.has(c));
+  for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(f(i)===f(j)||!compat(a,b))continue;
+    if((a.key&&a.key===b.key)||hmClose(kind,a.key,b.key))p[f(i)]=f(j)}
+  const g=new Map();E.forEach((e,i)=>{const r=f(i);if(!g.has(r))g.set(r,[]);g.get(r).push(e)});
+  const ign=new Set(S.settings.hmIgnored||[]);
+  return [...g.values()].filter(a=>a.length>1).map(a=>a.sort((x,y)=>y.n-x.n||x.name.localeCompare(y.name))).map(a=>({kind,v:a,ik:kind+':'+a.map(e=>norm(e.name)).sort().join('|')}))
+    .filter(x=>withIgnored||!ign.has(x.ik)).sort((x,y)=>y.v.reduce((s,e)=>s+e.n,0)-x.v.reduce((s,e)=>s+e.n,0))}
+function hmVarKeys(kind){const s=new Set();hmGroups(kind).forEach(g=>g.v.forEach(e=>s.add(norm(e.name).trim())));return s}
+function hmOwn(kind,val){const k=hmKey(kind,val);if(!k)return '';const nv=norm(val).trim();let ex=null,cl=null;
+  hmEntries(kind).forEach(e=>{if(norm(e.name).trim()===nv){if(!ex||e.n>ex.n)ex=e}else if(e.key===k||hmClose(kind,k,e.key)){if(!cl||e.n>cl.n)cl=e}});
+  const m=ex||cl;return m&&m.name!==String(val).trim()?m.name:''}
+function hmPlan(kind,names,target){const set=new Set(names),ch=[],cur=b=>String(b[kind]||'').trim();
+  S.beers.forEach(b=>{const v=cur(b);if(set.has(v)&&v!==target)ch.push({b,f:kind,old:b[kind],val:target})});
+  if(kind==='brewery'){const inG=b=>set.has(cur(b))||cur(b)===target,cc={};S.beers.forEach(b=>{if(inG(b)&&b.country)cc[b.country]=(cc[b.country]||0)+1});const codes=Object.keys(cc);
+    if(codes.length===1)S.beers.forEach(b=>{if(inG(b)&&!b.country)ch.push({b,f:'country',old:'',val:codes[0]})})}
+  return ch}
+const hmDescr=(kind,ch,target)=>{const a=ch.filter(c=>c.f===kind).length,c=ch.length-a;return `${a} bière${a>1?'s':''} ${a>1?'seront renommées':'sera renommée'} en « ${target} »`+(c?`, et le pays de ${c} bière${c>1?'s':''} sera complété d'après la même brasserie`:'')+'. Rien n\'est supprimé : tu pourras annuler dans les Réglages.'};
+async function hmApply(kind,ch,target){const log=[],now=Date.now();
+  for(const c of ch){c.b[c.f]=c.val;c.b.updated=now;await dbPut(c.b);log.push({id:c.b.id,f:c.f,old:c.old})}
+  S.lastMerge={at:now,label:`« ${target} » (${kind==='brewery'?'brasserie':'style'})`,ch:log};try{await metaSet('lastMerge',S.lastMerge)}catch(e){}}
+function hmPrompt(title,text,def){return new Promise(res=>{const d=$('#dlg');
+  d.innerHTML=`<div class="dlg-box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="f"><input type="text" id="hmIn" name="bm_hmin" autocomplete="off" value="${esc(def)}"></div><div class="dlg-actions"><button class="btn ghost" id="hmNo">Annuler</button><button class="btn primary" id="hmOk">Continuer</button></div></div>`;
+  d.hidden=false;const close=v=>{d.hidden=true;d.innerHTML='';res(v)};
+  $('#hmNo').onclick=()=>close(null);$('#hmOk').onclick=()=>close($('#hmIn').value.trim());$('#hmIn').onkeydown=e=>{if(e.key==='Enter')$('#hmOk').click();if(e.key==='Escape')close(null)};d.onclick=e=>{if(e.target===d)close(null)};$('#hmIn').focus();$('#hmIn').select()})}
+let HMT='brewery';
+function hmOpen(tab){if(tab)HMT=tab;const el=$('#harm'),kind=HMT,top=el.hidden?0:el.scrollTop,G=hmGroups(kind),
+  ign=(S.settings.hmIgnored||[]).filter(x=>x.startsWith(kind+':')).length,E=hmEntries(kind).sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'})),
+  L=kind==='brewery'?'brasseries':'styles',tot=g=>g.v.reduce((s,e)=>s+e.n,0);
+  el.innerHTML=`<div class="sheet-bar"><div class="wrap"><button class="iconbtn" data-hm="close" aria-label="Fermer">${ic('x')}</button><h2>Harmoniser les noms</h2></div></div>
+  <div class="wrap sheet-body"><div style="display:flex;gap:8px;flex-wrap:wrap">${[['brewery','Brasseries'],['style','Styles']].map(([k,l])=>`<button type="button" class="chipb" data-hm-tab="${k}" aria-pressed="${kind===k}">${l}${hmGroups(k).length?` (${hmGroups(k).length})`:''}</button>`).join('')}</div>
+    ${G.length?`<p class="muted" style="margin:0">${G.length} groupe${G.length>1?'s':''} de ${L} écrit${G.length>1?'s':''} de plusieurs façons. Choisis le nom à garder (tu peux en taper un autre), décoche ce qui est différent, puis « Fusionner ». Seul le texte du champ change : aucune bière n'est supprimée.</p>`
+      :`<div class="empty">${glassSVG(30)}<h2>Aucune variante trouvée</h2><p class="muted">Tes ${L} sont écrits de façon cohérente. Tu peux tout de même renommer un nom ci-dessous.</p></div>`}
+    ${G.map((g,gi)=>`<section class="panel hmg" data-g="${gi}" style="display:grid;gap:8px"><div class="panel-head" style="margin:0"><h2>${g.v.length} écritures · ${tot(g)} bières</h2></div>
+      ${g.v.map((e,i)=>`<div class="hmv"><label class="ck"><input type="checkbox" data-hv="${i}" checked><span><b>${esc(e.name)}</b> <span class="muted">(${e.n})${kind==='brewery'&&e.cc.size?' · '+esc([...e.cc].map(countryName).join(', ')):''}</span></span></label><button type="button" class="btn ghost" data-hm-use="${gi}:${i}">Garder</button></div>`).join('')}
+      <div class="f"><label for="hmt${gi}">Nom à garder</label><input type="text" id="hmt${gi}" data-ht name="bm_hm${gi}" autocomplete="off" value="${esc(g.v[0].name)}"></div>
+      <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-hm-merge="${gi}">Fusionner</button><button type="button" class="btn ghost" data-hm-ign="${gi}">Ce sont des noms différents</button></div></section>`).join('')}
+    ${ign?`<p class="muted" style="margin:0;font-size:13px">${ign} groupe${ign>1?'s':''} masqué${ign>1?'s':''}. <button class="btn ghost" data-hm="reset">Réafficher</button></p>`:''}
+    <details class="panel hmall"><summary><b>Tous les ${L} (${E.length})</b> · renommer</summary><div style="display:grid;gap:4px;margin-top:8px">${E.map((e,i)=>`<div class="hmv"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis"><b>${esc(e.name)}</b> <span class="muted">(${e.n})</span></span><button type="button" class="btn ghost" data-hm-ren="${i}">Renommer</button></div>`).join('')||'<p class="muted">Aucun nom.</p>'}</div></details>
+    ${kind==='style'?`<details class="panel hmall"><summary><b>Équivalences de styles personnelles</b></summary><p class="muted" style="font-size:13px">Une par ligne, sous la forme <i>style A = style B</i> : les deux seront proposés ensemble. Exemple : <i>Bière de garde = French Biere de Garde</i>.</p><textarea id="hmSyn" rows="4" style="width:100%" name="bm_hmsyn" autocomplete="off">${esc(S.settings.hmSyn||'')}</textarea><div style="margin-top:6px"><button type="button" class="btn" data-hm="syn">Enregistrer</button></div></details>`:''}
+  </div>`;
+  el._groups=G;el._ents=E;el.hidden=false;el.scrollTop=top;lockScroll()}
+document.addEventListener('click',async e=>{const el=$('#harm');if(!el||el.hidden||!e.target.closest('#harm'))return;
+  const hm=e.target.closest('[data-hm]');if(hm){const k=hm.dataset.hm;
+    if(k==='close'){el.hidden=true;lockScroll();if(route()==='reglages')render()}
+    else if(k==='reset'){S.settings.hmIgnored=(S.settings.hmIgnored||[]).filter(x=>!x.startsWith(HMT+':'));await saveSettings();hmOpen()}
+    else if(k==='syn'){S.settings.hmSyn=$('#hmSyn').value;await saveSettings();toast('Équivalences enregistrées');hmOpen()}return}
+  const tb=e.target.closest('[data-hm-tab]');if(tb){el.scrollTop=0;hmOpen(tb.dataset.hmTab);return}
+  const us=e.target.closest('[data-hm-use]');if(us){const[gi,i]=us.dataset.hmUse.split(':').map(Number),g=el._groups[gi];if(g){el.querySelector(`#hmt${gi}`).value=g.v[i].name}return}
+  const ig=e.target.closest('[data-hm-ign]');if(ig){const g=el._groups[+ig.dataset.hmIgn];if(!g)return;S.settings.hmIgnored=(S.settings.hmIgnored||[]).concat(g.ik);await saveSettings();toast('Groupe masqué');hmOpen();return}
+  const mg=e.target.closest('[data-hm-merge]');if(mg){const gi=+mg.dataset.hmMerge,g=el._groups[gi],sec=mg.closest('.hmg');if(!g)return;
+    const names=[...sec.querySelectorAll('[data-hv]:checked')].map(c=>g.v[+c.dataset.hv].name),target=sec.querySelector('[data-ht]').value.trim();
+    if(!target){toast('Indique le nom à garder.');return}if(!names.length){toast('Coche au moins un nom à fusionner.');return}
+    const ch=hmPlan(g.kind,names,target);if(!ch.length){toast('Rien à changer : ces bières ont déjà ce nom.');return}
+    if(!await ask({title:'Fusionner ces noms ?',text:hmDescr(g.kind,ch,target),ok:'Fusionner'}))return;
+    await hmApply(g.kind,ch,target);toast(`${ch.filter(c=>c.f===g.kind).length} bière(s) harmonisée(s)`);hmOpen();return}
+  const rn=e.target.closest('[data-hm-ren]');if(rn){const en=el._ents[+rn.dataset.hmRen];if(!en)return;
+    const target=await hmPrompt('Renommer',`Nouveau nom pour « ${en.name} » (${en.n} bière${en.n>1?'s':''}). S'il existe déjà, les deux seront fusionnés.`,en.name);
+    if(!target||target===en.name)return;const ch=hmPlan(HMT,[en.name],target);if(!ch.length)return;
+    if(!await ask({title:'Renommer ?',text:hmDescr(HMT,ch,target),ok:'Renommer'}))return;
+    await hmApply(HMT,ch,target);toast('Nom modifié');hmOpen()}
+});
 function parseUntappd(text){
   const L=String(text||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim()).filter(Boolean);
   const out={name:'',brewery:'',style:'',abv:null,ibu:null,ibuNA:false,abvNA:false,ok:false};
@@ -735,6 +823,9 @@ function openUntappd(){
     const cur={name:$('#e_name'),style:$('#e_style'),brewery:$('#e_brewery'),abv:$('#e_abv'),ibu:$('#e_ibu')};
     const rows=[['name','Nom',r.name||null,'non copié avec la page'],['style','Style',r.style||null,r.style?null:'non trouvé'],['brewery','Brasserie',r.brewery||null,r.brewery?null:'non trouvée'],
       ['abv','Alcool',r.abv!=null?String(r.abv).replace('.',',')+' %':null,r.abvNA?'ABV « N/A » : non complété':'non trouvé'],['ibu','Amertume',r.ibu!=null?fmtNum(r.ibu,0)+' IBU':null,r.ibuNA?'IBU « N/A » : non complétée':'non trouvée']];
+    const own={};['brewery','style'].forEach(k=>{if(r[k]){const m=hmOwn(k,r[k]);if(m)own[k]=m}});
+    const RV={style:own.style||r.style,brewery:own.brewery||r.brewery};
+    rows[1][2]=RV.style||null;rows[2][2]=RV.brewery||null;
     const norm1=v=>String(v??'').trim();
     const same=(k,v)=>{const c=norm1(cur[k]?.value);if(!c)return false;if(k==='abv'||k==='ibu')return toNum(c)===(k==='abv'?r.abv:r.ibu);return c===norm1(v)};
     const sim=simil(dupTok(name).join(' '),dupTok(r.name).join(' '));const warn=!!r.name&&sim<.5&&!subTok(dupTok(name),dupTok(r.name));
@@ -742,7 +833,7 @@ function openUntappd(){
       if(!cur[k])return `<tr><td>${l}</td><td class="skip">champ masqué dans les réglages</td></tr>`;
       if(val==null)return `<tr><td>${l}</td><td class="skip">${why}</td></tr>`;
       const cv=norm1(cur[k].value);if(same(k,val))return `<tr><td>${l}</td><td class="skip">déjà identique (${esc(val)})</td></tr>`;
-      return `<tr><td>${l}</td><td><label class="ck"><input type="checkbox" data-k="${k}" ${cv?'':'checked'}><span>${cv?`<span class="old">Actuel : ${esc(cv)}</span>`:`<span class="old">(vide)</span>`}<span class="nw">${esc(val)}</span></span></label></td></tr>`}).join('');
+      return `<tr><td>${l}</td><td><label class="ck"><input type="checkbox" data-k="${k}" ${cv?'':'checked'}><span>${cv?`<span class="old">Actuel : ${esc(cv)}</span>`:`<span class="old">(vide)</span>`}<span class="nw">${esc(val)}</span>${own[k]?`<span class="old">Ton orthographe (Untappd : ${esc(r[k])})</span>`:''}</span></label></td></tr>`}).join('');
     d.innerHTML=`<div class="dlg-box utt" role="dialog" aria-modal="true"><h3>Est-ce la bonne bière ?</h3>
       <div class="pick"><b>${esc(r.name||'(nom non copié avec la page)')}</b><span class="muted">${esc([r.brewery,r.style].filter(Boolean).join(' · '))}</span></div>
       ${warn?`<p class="warn">Ce nom ne ressemble pas à « ${esc(name)} ». Vérifie que c'est bien la bonne bière.</p>`:''}${r.name?'':`<p class="warn">Le nom n'a pas été copié avec la page : vérifie que la brasserie et le style correspondent bien à « ${esc(name)} ».</p>`}
@@ -750,7 +841,7 @@ function openUntappd(){
       <div class="dlg-actions"><button class="btn ghost" id="uttBack">Ce n'est pas la bonne</button><button class="btn primary" id="uttApply">Compléter</button></div></div>`;
     $('#uttBack').onclick=()=>step1();
     $('#uttApply').onclick=()=>{let n=0;d.querySelectorAll('input[data-k]:checked').forEach(c=>{const k=c.dataset.k,el=cur[k];if(!el)return;
-        el.value=k==='name'?r.name:k==='style'?r.style:k==='brewery'?r.brewery:k==='abv'?String(r.abv).replace('.',','):String(r.ibu);el.dispatchEvent(new Event('input',{bubbles:true}));n++});
+        el.value=k==='name'?r.name:k==='style'?RV.style:k==='brewery'?RV.brewery:k==='abv'?String(r.abv).replace('.',','):String(r.ibu);el.dispatchEvent(new Event('input',{bubbles:true}));n++});
       close();toast(n?`${n} champ${n>1?'s':''} complété${n>1?'s':''} depuis Untappd`:'Aucun champ modifié')}};
   step1()}
 document.addEventListener('click',e=>{if(e.target.closest('#uttBtn'))openUntappd()});
@@ -807,7 +898,7 @@ async function processImage(file,rotate=0){
 
 /* ---------- detail ---------- */
 let CUR=null;
-function lockScroll(){document.body.style.overflow=($('#detail').hidden&&$('#editor').hidden&&$('#viewer').hidden&&$('#dups').hidden)?'':'hidden'}
+function lockScroll(){document.body.style.overflow=($('#detail').hidden&&$('#editor').hidden&&$('#viewer').hidden&&$('#dups').hidden&&$('#harm').hidden)?'':'hidden'}
 function closeSheets(){$('#dups').hidden=true;$('#detail').hidden=true;$('#editor').hidden=true;$('#viewer').hidden=true;CUR=null;ED=null;lockScroll()}
 function openDetail(id){const b=S.beers.find(x=>x.id===id);if(!b)return;CUR=id;const el=$('#detail');
   const ph=b.photos||[];const hid=new Set(S.settings.hidden);
@@ -831,7 +922,8 @@ function openDetail(id){const b=S.beers.find(x=>x.id===id);if(!b)return;CUR=id;c
       <a class="btn" href="https://untappd.com/search?q=${qs}" target="_blank" rel="noopener">Untappd ${ic('ext')}</a></div></div>
   </div>`;
   el.hidden=false;el.scrollTop=0;lockScroll();
-  const gal=$('#gal',el);if(gal&&ph.length>1){gal.addEventListener('scroll',()=>{const i=Math.round(gal.scrollLeft/gal.clientWidth);$$('[data-dot]',el).forEach((d,j)=>d.setAttribute('aria-current',i===j))},{passive:true})}
+  const gal=$('#gal',el);if(gal){const home=()=>{gal.style.scrollBehavior='auto';gal.scrollLeft=0;gal.scrollTo(0,0);$$('[data-dot]',el).forEach((d,j)=>d.setAttribute('aria-current',j===0));requestAnimationFrame(()=>{gal.style.scrollBehavior=''})};home();requestAnimationFrame(home);setTimeout(home,120)}
+  if(gal&&ph.length>1){gal.addEventListener('scroll',()=>{const i=Math.round(gal.scrollLeft/gal.clientWidth);$$('[data-dot]',el).forEach((d,j)=>d.setAttribute('aria-current',i===j))},{passive:true})}
 }
 $('#detail').addEventListener('click',async e=>{
   const b=S.beers.find(x=>x.id===CUR);if(!b)return;
@@ -1059,7 +1151,9 @@ function acShow(el){if(!acTouch())return;const dl=document.getElementById(AC_MAP
   if(!acBox){acBox=document.createElement('div');acBox.className='acbox';acBox.setAttribute('role','listbox');host.appendChild(acBox)}
   acEl=el;acBox.innerHTML=list.slice(0,60).map(v=>`<button type="button" role="option" class="acopt">${esc(v)}</button>`).join('');
   /* la liste est dans le flux, juste sous le champ ; on remonte le champ en haut de l'écran pour qu'elle reste visible au-dessus du clavier */
-  if(first)setTimeout(()=>{if(acBox&&acEl===el)host.scrollIntoView({block:'start',behavior:'smooth'})},120)}
+  if(first)setTimeout(()=>{if(!acBox||acEl!==el)return;const vh=(window.visualViewport&&visualViewport.height)||innerHeight,r=acBox.getBoundingClientRect(),h=host.getBoundingClientRect();
+    const need=r.bottom-(vh-8),room=h.top-100,dy=need>0?Math.min(need,Math.max(0,room)):(h.top<100?h.top-100:0);
+    if(dy){let sp=host.parentElement;while(sp&&!(sp.scrollHeight>sp.clientHeight&&/(auto|scroll)/.test(getComputedStyle(sp).overflowY)))sp=sp.parentElement;(sp||window).scrollBy({top:dy,behavior:'smooth'})}},380)}
 document.addEventListener('focusin',e=>{const el=e.target;if(el&&AC_MAP[el.id]&&acTouch()){el.removeAttribute('list');acShow(el)}});
 document.addEventListener('input',e=>{const el=e.target;if(el&&AC_MAP[el.id]&&acTouch()&&e.isTrusted!==false)acShow(el)});
 document.addEventListener('pointerdown',e=>{const o=e.target.closest&&e.target.closest('.acopt');if(o&&acEl){e.preventDefault();const el=acEl;el.value=o.textContent;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));acClose();return}
@@ -1107,7 +1201,7 @@ function statRange(){const p=S.settings.statP||{m:'all'},t=new Date();
   if(p.m==='custom')return{from:p.from||'',to:p.to||''};return null}
 function statBeers(){const r=statRange();if(!r)return S.beers;return S.beers.filter(b=>b.date&&(!r.from||b.date>=r.from)&&(!r.to||b.date<=r.to))}
 function statBarHTML(n){const p=S.settings.statP||{m:'all'},yr=new Date().getFullYear(),ys=[...new Set(S.beers.map(b=>(b.date||'').slice(0,4)).filter(Boolean).concat(String(yr)))].sort().reverse();
-  const opts=[['all','Toute la collection'],...ys.map(y=>['y'+y,y==yr?`Cette année (${y})`:`Année ${y}`]),['m3','3 derniers mois'],['m6','6 derniers mois'],['m12','12 derniers mois'],['custom','Période personnalisée…']];
+  const opts=[['all','Toute la collection'],['y'+yr,`Cette année (${yr})`],...(/^y\d{4}$/.test(p.m)&&p.m!=='y'+yr?[[p.m,'Année '+p.m.slice(1)]]:[]),['m3','3 derniers mois'],['m6','6 derniers mois'],['m12','12 derniers mois'],['custom','Période personnalisée…']];
   const r=statRange();
   return `<section class="panel statbar" aria-label="Période des statistiques"><div class="fgrid"><div class="f"><label for="st_p">Période</label><select class="sel" id="st_p">${opts.map(([v,l])=>`<option value="${v}" ${p.m===v?'selected':''}>${l}</option>`).join('')}</select></div>
     ${p.m==='custom'?`<div class="f"><label for="st_from">Du</label><input type="date" id="st_from" value="${esc(p.from||'')}"></div><div class="f"><label for="st_to">Au</label><input type="date" id="st_to" value="${esc(p.to||'')}"></div>`:''}</div>
@@ -1370,6 +1464,7 @@ async function updPersist(ask){const p=$('#s_persist'),b=$('#s_persistbtn');if(!
   else if(ok){p.textContent="Activé : le navigateur ne supprimera pas ces données automatiquement. Un effacement manuel des données du site les supprime toujours.";b.hidden=true}
   else{p.textContent="Non activé : le navigateur peut supprimer ces données s'il manque d'espace. Touche « Protéger » pour le demander.";b.hidden=false}}
 async function storageInfo(){try{const e=await navigator.storage.estimate();return e}catch(e){return null}}
+const SETOPEN=new Set();let setHashBound=false;
 function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S.beers.reduce((s,b)=>s+(b.photos?.length||0),0);
   $('#main').innerHTML=`<div class="view">
     <section class="panel set"><h2>Apparence</h2>
@@ -1393,12 +1488,26 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       ${S.beers.some(b=>b.demo)?`<div class="setrow"><div><b>Bières d'exemple</b><p>Retire les fiches de démonstration.</p></div><div><button class="btn" data-act="cleardemo">Effacer les exemples</button></div></div>`:''}
       <div class="setrow"><div><b>Recherche d'un lieu sur la carte</b><p>Quand tu places une bière avec « Chercher sur la carte », faut-il remplir « Lieu de dégustation » avec le nom trouvé ? Seulement si ce champ est vide.</p></div><div><select class="sel" id="s_geofill" aria-label="Remplir le lieu de dégustation"><option value="0" ${S.settings.geoFillPlace?'':'selected'}>Ne pas remplir</option><option value="1" ${S.settings.geoFillPlace?'selected':''}>Remplir automatiquement</option></select></div></div>
       <div class="setrow"><div><b>Doublons</b><p>Cherche les bières présentes plusieurs fois dans ta collection.</p></div><div><button class="btn" id="s_dups">${ic('copy')} Chercher les doublons</button></div></div>
+      <div class="setrow"><div><b>Harmoniser les noms</b><p>Repère les brasseries et les styles écrits de plusieurs façons (« Goudale » et « Brasserie Goudale ») et les fusionne.${(()=>{const n=hmGroups('brewery').length+hmGroups('style').length;return n?` ${n} groupe${n>1?'s':''} à vérifier.`:''})()}</p></div><div><button class="btn" id="s_harm">${ic('pen')} Harmoniser</button></div></div>
+      <div class="setrow"><div><b>Annuler la dernière harmonisation</b><p>${S.lastMerge?`Rétablit les noms d'avant la fusion ${esc(S.lastMerge.label)} (${S.lastMerge.ch.length} modification${S.lastMerge.ch.length>1?'s':''}, le ${new Date(S.lastMerge.at).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}).`:'Aucune harmonisation à annuler.'}</p></div><div><button class="btn" id="s_unmerge" ${S.lastMerge?'':'disabled'}>Annuler la fusion</button></div></div>
       <div class="setrow"><div><b>Annuler la dernière suppression</b><p>${S.lastDel?`Remet « ${esc(S.lastDel.b.name)} » dans ta collection (supprimée le ${new Date(S.lastDel.at).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}).`:'Aucune suppression à annuler. La dernière bière supprimée est conservée ici jusqu\'à la suivante.'}</p></div><div><button class="btn" id="s_undel" ${S.lastDel?'':'disabled'}>Annuler la suppression</button></div></div>
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.11 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.12 · fonctionne hors ligne, sans compte</p>
   </div>`;
+  if(!setHashBound){setHashBound=true;window.addEventListener('hashchange',()=>{if(route()!=='reglages')SETOPEN.clear()})}
+  $$('#main .panel.set').forEach((sec,i)=>{const h=sec.querySelector('h2');if(!h)return;const title=h.textContent.trim(),wrap=document.createElement('div'),body=document.createElement('div'),head=document.createElement('button'),id='setsec'+i;
+    const hd=h.parentElement===sec?h:h.parentElement;
+    const rest=[...sec.children].filter(c=>c!==hd);
+    if(hd!==h){[...hd.children].filter(c=>c!==h).forEach(c=>rest.unshift(c))}
+    rest.forEach(c=>body.appendChild(c));wrap.className='setwrap';body.className='setbody';body.id=id;wrap.appendChild(body);
+    head.type='button';head.className='sethead';head.setAttribute('aria-controls',id);
+    head.innerHTML='<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
+    head.insertBefore(h,head.firstChild);sec.innerHTML='';sec.append(head,wrap);
+    const apply=closed=>{wrap.classList.toggle('closed',closed);head.setAttribute('aria-expanded',String(!closed));head.title=closed?'Déplier « '+title+' »':'Replier « '+title+' »';if(closed)body.setAttribute('inert','');else body.removeAttribute('inert')};
+    apply(!SETOPEN.has(title));
+    head.onclick=()=>{const closed=!wrap.classList.contains('closed');apply(closed);closed?SETOPEN.delete(title):SETOPEN.add(title)}});
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
   $$('[name=s_theme]').forEach(r=>r.onchange=()=>{st.theme=r.value;applyTheme();saveSettings()});
@@ -1406,7 +1515,9 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
   $$('[data-field]').forEach(cb=>cb.onchange=()=>{const s=new Set(st.hidden);cb.checked?s.delete(cb.dataset.field):s.add(cb.dataset.field);st.hidden=[...s];saveSettings()});
   updPersist(false);$('#s_persistbtn').onclick=()=>updPersist(true);
   $('#s_export').onclick=exportJSON;$('#s_csv').onclick=exportCSV;$('#s_import').onclick=()=>$('#importFile').click();
-  $('#s_dups').onclick=openDups;
+  $('#s_dups').onclick=openDups;$('#s_harm').onclick=()=>hmOpen();
+  $('#s_unmerge').onclick=async()=>{const m=S.lastMerge;if(!m)return;let n=0;for(const c of m.ch){const b=S.beers.find(x=>x.id===c.id);if(!b)continue;b[c.f]=c.old;b.updated=Date.now();await dbPut(b);n++}
+    S.lastMerge=null;try{await metaSet('lastMerge',null)}catch(e){}toast(`${n} modification${n>1?'s':''} annulée${n>1?'s':''}`);render()};
   $('#s_geofill').onchange=e=>{S.settings.geoFillPlace=e.target.value==='1';saveSettings();toast(S.settings.geoFillPlace?'Le lieu sera rempli automatiquement':'Le lieu ne sera pas rempli')};
   $('#s_bkdays').onchange=e=>{S.settings.backupDays=+e.target.value;S.settings.bkSnooze=0;saveSettings();toast(+e.target.value?`Rappel après ${e.target.value} jours sans sauvegarde`:'Rappel désactivé')};
   $('#s_undel').onclick=async()=>{const d=S.lastDel;if(!d)return;const b=d.b;if(S.beers.some(x=>x.id===b.id)){toast('Cette bière est déjà dans ta collection.');return}
@@ -1491,6 +1602,7 @@ function demoBeers(){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);ret
   try{const s=await metaGet('settings');if(s)S.settings={...S.settings,...s}}catch(e){}
   try{S.lastBackup=await metaGet('lastBackup')||null}catch(e){}
   try{const r=await metaGet('lastDel');S.lastDel=r&&r.b?{b:fromStore(r.b),at:r.at}:null}catch(e){}
+  try{const r=await metaGet('lastMerge');S.lastMerge=r&&r.ch?r:null}catch(e){}
   try{S.beers=(await dbAll())||[]}catch(e){S.beers=[]}
   setTimeout(ensureThumbs,300);
   let seeded=null;try{seeded=await metaGet('seeded')}catch(e){}
