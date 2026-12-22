@@ -1608,7 +1608,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 1.0 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 3.0 · fonctionne hors ligne, sans compte</p>
   </div>`;
   if(!setHashBound){setHashBound=true;window.addEventListener('hashchange',()=>{if(route()!=='reglages')SETOPEN.clear()})}
   $$('#main .panel.set').forEach((sec,i)=>{const h=sec.querySelector('h2');if(!h)return;const title=h.textContent.trim(),wrap=document.createElement('div'),body=document.createElement('div'),head=document.createElement('button'),id='setsec'+i;
