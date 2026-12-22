@@ -1,9 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BeersMap</title><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#b45f06"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BeersMap"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><style>[hidden]{display:none!important}*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}</style></head><body><!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BeersMap</title><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'"><meta name="theme-color" content="#b45f06"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BeersMap"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"><style>[hidden]{display:none!important}*,*::before,*::after{box-sizing:border-box}img{max-width:100%}:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0}</style><style>
 /* Layout: mobile-first app shell — sticky top bar, one content column, bottom tab bar, sheets that slide over for detail and editing */
 :root{
   --bg:#F1F2EE; --surface:#FFFFFF; --surface-2:#E6E8E1; --fg:#1C1E19; --muted:#5D6358; --line:#D3D7CC;
@@ -114,6 +109,7 @@ select.sel{background:var(--surface);border:1px solid var(--line);border-radius:
 .list{display:grid;gap:10px}
 .row{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;text-align:left;width:100%}
 .row:hover{border-color:var(--muted)}
+.row{content-visibility:auto;contain-intrinsic-size:auto 94px}
 .row .thumb{width:72px;height:72px;border-radius:10px}
 .row .meta{min-width:0}
 .row h3{font-size:16.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -376,7 +372,6 @@ html,body{overflow-x:hidden}
 :root[data-theme="dark"] #mapTiles{filter:brightness(.78) contrast(1.05) saturate(.9)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #mapTiles{filter:brightness(.78) contrast(1.05) saturate(.9)}}
 .mapnote{position:absolute;left:10px;bottom:10px;right:64px;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.maptools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.maptools label{display:flex;gap:8px;align-items:center;font-size:14px}.maptools input{accent-color:var(--accent);width:17px;height:17px}
 /* settings */
 .set{display:grid;gap:0}
 .sethead{display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% + 16px);margin:-8px -8px;padding:8px;border:0;background:none;color:inherit;font:inherit;text-align:left;border-radius:10px;cursor:pointer;min-height:44px}
@@ -399,7 +394,7 @@ html,body{overflow-x:hidden}
 .qual input{accent-color:var(--accent)}
 @media (max-width:600px){.setrow{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-</style>
+</style></head><body>
 
 <header class="top">
   <div class="wrap top-in">
@@ -439,7 +434,9 @@ const pad=n=>String(n).padStart(2,'0');
 const isoDay=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>isoDay(new Date());
 const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return isoDay(d)+'_'+z(d.getHours())+'h'+z(d.getMinutes())};
-const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
+const DTF_LONG=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric'}),DTF_ROW=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'2-digit'});
+const dtfRow=s=>{const t=new Date(s+'T00:00');return isNaN(t)?'Invalid Date':DTF_ROW.format(t)};
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);return isNaN(t)?'Invalid Date':DTF_LONG.format(t)};
 const fmtNum=(v,dec=1)=>v==null||v===''?'':Number(v).toLocaleString('fr-FR',{maximumFractionDigits:dec});
 const toNum=v=>{if(v==null)return null;const s=String(v).trim().replace(',','.');if(s==='')return null;const n=Number(s);return isFinite(n)?n:null};
 
@@ -491,7 +488,6 @@ const COUNTRIES=RAW.split('|').filter(Boolean).map(s=>{const[c,ct,la,lo]=s.split
 const CBY=Object.fromEntries(COUNTRIES.map(c=>[c.code,c]));
 const CBYNAME=Object.fromEntries(COUNTRIES.map(c=>[norm(c.name),c]));
 const countryName=v=>v?(CBY[v]?.name||v):'';
-const CONT={EU:'Europe',NA:'Amérique du Nord',SA:'Amérique du Sud',AS:'Asie',AF:'Afrique',AU:'Océanie',AQ:'Antarctique'};
 const FLAGLESS=new Set(['GB_ENG','GB_SCT','GB_WLS','GB_NIR','AN']);
 const flag=code=>{if(!code||!CBY[code]||FLAGLESS.has(code))return'';const cc=code==='KO'?'XK':code;return String.fromCodePoint(...[...cc].map(ch=>127397+ch.charCodeAt(0)))};
 
@@ -524,6 +520,9 @@ const fromStore=b=>({...b,photos:(b.photos||[]).map(unpackBlob).filter(x=>x inst
 const dbAll=()=>store.db?tx('beers','readonly',s=>s.getAll()).then(a=>(a||[]).map(fromStore)):Promise.resolve([...store.mem.beers.values()]);
 const dbPut=async b=>{if(!store.db){store.mem.beers.set(b.id,b);return}const r=await toStore(b);return tx('beers','readwrite',s=>s.put(r))};
 const dbDel=id=>store.db?tx('beers','readwrite',s=>s.delete(id)):(store.mem.beers.delete(id),Promise.resolve());
+/* remplace toute la collection en UNE transaction : en cas d'échec, l'ancienne collection reste intacte */
+const dbReplaceAll=async arr=>{if(!store.db){store.mem.beers.clear();arr.forEach(b=>store.mem.beers.set(b.id,b));return}
+  const rs=await Promise.all(arr.map(toStore));return tx('beers','readwrite',s=>{s.clear();rs.forEach(r=>s.put(r))})};
 const dbClear=()=>store.db?tx('beers','readwrite',s=>s.clear()):(store.mem.beers.clear(),Promise.resolve());
 const metaGet=k=>store.db?tx('meta','readonly',s=>s.get(k)):Promise.resolve(store.mem.meta.get(k));
 const metaSet=(k,v)=>store.db?tx('meta','readwrite',s=>s.put(v,k)):(store.mem.meta.set(k,v),Promise.resolve());
@@ -624,7 +623,7 @@ function filtersHTML(){const f=S.f,VS={style:hmVarKeys('style'),brewery:hmVarKey
       <div class="f"><label for="f_to">Jusqu'au</label><input type="date" id="f_to" data-f="to" value="${esc(f.to||'')}"></div>
     </div>
     ${(VS.style.size||VS.brewery.size)?`<p class="muted" style="margin:6px 0 0;font-size:12px">≈ : nom proche d'un autre (Réglages › Harmoniser les noms).</p>`:''}
-    <div class="fbar"><div class="fq" id="fYear" role="group" aria-label="Raccourcis de période">${(()=>{const ys=[...new Set(S.beers.map(b=>(b.date||'').slice(0,4)).filter(Boolean))].sort().reverse().slice(0,6);return ys.map(y=>`<button type="button" class="chipb" data-fy="${y}" aria-pressed="${f.from===y+'-01-01'&&f.to===y+'-12-31'}">${y}</button>`).join('')})()}</div>
+    <div class="fbar"><div class="fq" id="fYear" role="group" aria-label="Raccourcis de période">${(()=>{const ys=[...new Set(S.beers.map(b=>(b.date||'').slice(0,4)).filter(Boolean))].sort().reverse().slice(0,6);return ys.map(y=>`<button type="button" class="chipb" data-fy="${esc(y)}" aria-pressed="${f.from===y+'-01-01'&&f.to===y+'-12-31'}">${y}</button>`).join('')})()}</div>
     <button type="button" class="btn ghost" data-act="fclear" ${fActive()?'':'disabled'}>Réinitialiser les filtres</button></div></section>`}
 async function makeThumb(blob,r){let src;try{src=await createImageBitmap(blob)}catch(e){src=await loadImg(urlOf(blob))}
   const nw=src.width||src.naturalWidth,nh=src.height||src.naturalHeight,sx=Math.round(r.x*nw),sy=Math.round(r.y*nh),sw=Math.max(1,Math.min(nw-sx,Math.round(r.w*nw))),sh=Math.max(1,Math.min(nh-sy,Math.round(r.h*nh)));
@@ -632,11 +631,11 @@ async function makeThumb(blob,r){let src;try{src=await createImageBitmap(blob)}c
   c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);if(src.close)src.close();
   return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('thumb')),'image/jpeg',.86))}
 async function ensureThumbs(){let ch=false;for(const b of S.beers){const r=b.crops&&b.crops[0];if(r&&!b.thumb&&b.photos&&b.photos[0]){try{b.thumb=await makeThumb(b.photos[0],r);await dbPut(b);ch=true}catch(e){}}}if(ch&&route()==='collection')renderCollection()}
-const thumbHTML=b=>`<div class="thumb">${b.photos?.length?`<img src="${urlOf(b.thumb||b.photos[0])}" alt="" loading="lazy" data-ebc="${b.ebc??''}">`:glassSVG(b.ebc)}</div>`;
+const thumbHTML=b=>`<div class="thumb">${b.photos?.length?`<img src="${urlOf(b.thumb||b.photos[0])}" alt="" loading="lazy" data-ebc="${esc(b.ebc??'')}">`:glassSVG(b.ebc)}</div>`;
 document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&i.closest&&i.closest('.row,.card')){const t=i.parentElement;if(t)t.innerHTML=glassSVG(i.dataset.ebc===''?null:i.dataset.ebc)}},true);
 const subOf=b=>[b.brewery,b.style].filter(Boolean).join(' · ');
 const demoTag=b=>b.demo?'<span class="tag-demo">exemple</span>':'';
-function rowHTML(b){return `<button class="row" data-open="${esc(b.id)}">${thumbHTML(b)}<div class="meta"><h3>${esc(b.name)}</h3><div class="sub">${esc(subOf(b))||'&nbsp;'}</div><div class="sub">${flag(b.country)} ${esc(countryName(b.country))}${b.abv!=null?` · <span class="num">${fmtNum(b.abv)} %</span>`:''}</div></div><div class="side">${demoTag(b)}${starsHTML(b.rating)}<span>${b.date?new Date(b.date+'T00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div></button>`}
+function rowHTML(b){return `<button class="row" data-open="${esc(b.id)}">${thumbHTML(b)}<div class="meta"><h3>${esc(b.name)}</h3><div class="sub">${esc(subOf(b))||'&nbsp;'}</div><div class="sub">${flag(b.country)} ${esc(countryName(b.country))}${b.abv!=null?` · <span class="num">${fmtNum(b.abv)} %</span>`:''}</div></div><div class="side">${demoTag(b)}${starsHTML(b.rating)}<span>${b.date?dtfRow(b.date):''}</span></div></button>`}
 function cardHTML(b){return `<button class="card" data-open="${esc(b.id)}">${thumbHTML(b)}<div class="info"><h3>${esc(b.name)}</h3><div class="sub">${esc(b.brewery||b.style||countryName(b.country))||'&nbsp;'}</div>${starsHTML(b.rating)}</div></button>`}
 /* ---- rappel de sauvegarde ---- */
 const bkDays=()=>{const d=S.settings.backupDays;return d==null?14:+d};
@@ -686,13 +685,20 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;i
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const simil=(a,b)=>(!a||!b)?0:1-lev(a,b)/Math.max(a.length,b.length);
 const subTok=(a,b)=>{const[s,l]=a.length<=b.length?[a,b]:[b,a];return s.length>0&&s.join('').length>=4&&s.every(t=>l.includes(t))};
-function dupInfo(b){return{id:b.id,b,pk:typeof packOf==='function'?packOf(b):'',nt:dupTok(b.name),bt:dupTok(b.brewery),ab:b.abv==null?null:+b.abv,co:b.country||''}}
+/* vrai si simil(a,b)>=seuil, sans calculer toute la distance : on s'arrête dès que le seuil est dépassé (résultat identique) */
+function levMax(a,b,k){const m=a.length,n=b.length;if(Math.abs(m-n)>k)return false;if(a===b)return true;if(!n)return m<=k;if(!m)return n<=k;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];let min=i;for(let j=1;j<=n;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c[j]=v;if(v<min)min=v}if(min>k)return false;p=c}
+  return p[n]<=k}
+const simOK=(a,b,t)=>{if(!a||!b)return false;const mx=Math.max(a.length,b.length);let k=0;while(1-(k+1)/mx>=t)k++;return 1-k/mx>=t&&levMax(a,b,k)};
+function dupInfo(b){const nt=dupTok(b.name),bt=dupTok(b.brewery);return{id:b.id,b,pk:typeof packOf==='function'?packOf(b):'',nt,bt,ns:nt.join(' '),bs:bt.join(' '),nj:nt.join('').length,bj:bt.join('').length,ab:b.abv==null?null:+b.abv,co:b.country||''}}
+const subTokI=(x,y,t,j)=>{const[s,l]=x[t].length<=y[t].length?[x,y]:[y,x];return s[j]>=4&&s[t].every(w=>l[t].includes(w))};
 function dupLevel(x,y){
   if(x.pk&&y.pk&&x.pk!==y.pk)return 0; /* conditionnement différent (bouteille / pression / canette) : pas un doublon */
-  const xs=x.nt.join(' '),ys=y.nt.join(' ');if(!xs||!ys)return 0;
-  let nr=null;if(xs===ys)nr='eq';else if((xs.length>=5&&ys.length>=5&&simil(xs,ys)>=.85)||subTok(x.nt,y.nt))nr='near';if(!nr)return 0;
-  const bx=x.bt.join(' '),by=y.bt.join(' ');
-  const br=(!bx&&!by)?'both-empty':(!bx||!by)?'one-empty':(bx===by||simil(bx,by)>=.8||subTok(x.bt,y.bt))?'same':'diff';
+  const xs=x.ns,ys=y.ns;if(!xs||!ys)return 0;
+  let nr=null;if(xs===ys)nr='eq';else if((xs.length>=5&&ys.length>=5&&simOK(xs,ys,.85))||subTokI(x,y,'nt','nj'))nr='near';if(!nr)return 0;
+  const bx=x.bs,by=y.bs;
+  const br=(!bx&&!by)?'both-empty':(!bx||!by)?'one-empty':(bx===by||simOK(bx,by,.8)||subTokI(x,y,'bt','bj'))?'same':'diff';
   let L=nr==='eq'?({same:3,'both-empty':3,'one-empty':2,diff:1})[br]:({same:2,'both-empty':1,'one-empty':1,diff:0})[br];
   if(x.co&&y.co&&x.co!==y.co)L--;
   if(x.ab!=null&&y.ab!=null&&Math.abs(x.ab-y.ab)>=1.5)L--;
@@ -924,7 +930,7 @@ function parseGeo(t){t=String(t||'').trim();
     return m?validGeo(m[1],m[2]):null}
   const m=t.match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);return m?validGeo(m[1].replace(',','.'),m[2].replace(',','.')):null}
 const geoText=b=>b&&b.lat!=null&&b.lng!=null?`${(+b.lat).toFixed(5)}, ${(+b.lng).toFixed(5)}`:'';
-const osmUrl=(la,lo)=>`https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=14/${la}/${lo}`;
+const osmUrl=(la,lo)=>{const a=+la,o=+lo;return `https://www.openstreetmap.org/?mlat=${a}&mlon=${o}#map=14/${a}/${o}`};
 async function onFiles(files){files=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic|gif)$/i.test(f.name));if(!files.length)return;
   const blobs=[];for(const f of files){const b=await processImage(f);if(b)blobs.push(b);else toast("Impossible de lire cette image. Essaie un fichier JPEG ou PNG.")}
   if(!blobs.length)return;
@@ -984,7 +990,7 @@ $('#detail').addEventListener('click',async e=>{
   else if(k==='compare')openCompare(b.id);
   else if(k==='copy'){const t=beerText(b);try{await navigator.clipboard.writeText(t);toast('Fiche copiée dans le presse-papiers')}catch(err){toast("La copie n'est pas autorisée ici.")}}
 });
-function beerText(b){const L=[b.name+(b.rating!=null?` — ${'★'.repeat(Math.floor(b.rating))}${b.rating%1?'½':''} (${fmtNum(b.rating)}/5)`:'')];
+function beerText(b){const L=[b.name+(b.rating!=null?` — ${starTxt(b.rating)} (${fmtNum(b.rating)}/5)`:'')];
   const add=(l,v)=>{if(v!==''&&v!=null)L.push(`${l} : ${v}`)};add('Brasserie',b.brewery);add('Style',b.style);add('Pays d\'origine',countryName(b.country));add('Lieu de dégustation',b.place);add('Date',fmtDate(b.date));add('Contenance',b.size);
   add('Alcool',b.abv!=null?fmtNum(b.abv)+' % vol.':'');add('Amertume',b.ibu!=null?b.ibu+' IBU':'');add('Couleur',b.ebc!=null?b.ebc+' EBC':'');add('Extrait',b.blg!=null?fmtNum(b.blg)+' °BLG':'');add('Prix',b.price!=null?fmtNum(b.price,2)+' '+(b.currency||''):'');
   if(b.notes)L.push('',b.notes);return L.join('\n')}
@@ -1024,7 +1030,7 @@ function openEditor(b,newPhotos=[]){
       <div class="f wide"><label for="e_name">Nom de la bière</label><div class="geo"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_name" name="bm_name" value="${esc(v.name)}" autocomplete="off" required placeholder="Ex. Saison Dupont"><button type="button" class="btn" id="uttBtn">${ic('star')} Compléter</button></div><span class="err" id="nameErr" hidden>Donne un nom à cette bière pour l'enregistrer.</span></div>
       <div class="f wide dupbox" id="dupBox" hidden></div>
       ${wishOn()||v.wish?`<div class="f wide"><label class="ck"><input type="checkbox" id="e_wish" ${v.wish?'checked':''}><span><b>À goûter</b> · pas encore dégustée (date et note masquées)</span></label></div>`:''}
-      ${show('rating')?`<div class="f wide"><label for="e_rating">Note</label><div class="ratein"><span class="ratebox"><span class="stars" id="rateStars" style="--r:${(v.rating??0)/5*100}%"></span><input type="range" id="e_rating" min="0" max="5" step="0.5" value="${v.rating??0}" aria-label="Note sur 5"></span><span class="rateval" id="rateVal">${v.rating==null?'Non notée':fmtNum(v.rating)+' / 5'}</span><button type="button" class="btn ghost" data-e="unrate">Effacer la note</button></div></div>`:''}
+      ${show('rating')?`<div class="f wide"><label for="e_rating">Note</label><div class="ratein"><span class="ratebox"><span class="stars" id="rateStars" style="--r:${(v.rating??0)/5*100}%"></span><input type="range" id="e_rating" min="0" max="5" step="0.5" value="${esc(v.rating??0)}" aria-label="Note sur 5"></span><span class="rateval" id="rateVal">${v.rating==null?'Non notée':fmtNum(v.rating)+' / 5'}</span><button type="button" class="btn ghost" data-e="unrate">Effacer la note</button></div></div>`:''}
       ${show('style')?`<div class="f"><label for="e_style">Style</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_style" name="bm_style" list="dlStyle" value="${esc(v.style)}" autocomplete="off" placeholder="IPA, Stout, Triple…"></div>`:''}
       ${show('brewery')?`<div class="f"><label for="e_brewery">Brasserie</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_brewery" name="bm_brewery" list="dlBrew" value="${esc(v.brewery)}" autocomplete="off"></div>`:''}
       ${show('country')?`<div class="f"><label for="e_country">Pays d'origine</label><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_country" name="bm_country" list="dlCountry" value="${esc(countryName(v.country))}" autocomplete="off" placeholder="Choisir ou saisir"></div>`:''}
@@ -1037,7 +1043,7 @@ function openEditor(b,newPhotos=[]){
       ${show('ibu')?`<div class="f"><label for="e_ibu">Amertume</label><div class="unit"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_ibu" name="bm_ibu" inputmode="numeric" value="${val(v.ibu)}" placeholder="35"><span>IBU</span></div></div>`:''}
       ${show('blg')?`<div class="f"><label for="e_blg">Extrait</label><div class="unit"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_blg" name="bm_blg" inputmode="decimal" value="${val(v.blg)}" placeholder="12"><span>°BLG</span></div></div>`:''}
       ${show('price')?`<div class="f"><label for="e_price">Prix</label><div class="pair"><div class="unit"><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_price" name="bm_price" inputmode="decimal" value="${v.price==null?'':esc(Number(v.price).toFixed(2).replace('.',','))}" placeholder="4,50"></div><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" id="e_cur" name="bm_currency" list="dlCur" value="${esc(v.currency||'')}" aria-label="Devise" autocomplete="off"></div></div>`:''}
-      ${show('ebc')?`<div class="f wide"><label for="e_ebc">Couleur</label><div class="ebcrow"><div style="display:grid;gap:6px"><input type="range" id="e_ebcR" min="2" max="120" step="1" value="${v.ebc??20}" aria-label="Couleur EBC"><div class="ebcbar" style="background:${ebcGradient()}"></div></div><div class="unit" style="width:128px"><span class="swatch" id="ebcSw" style="margin-left:10px;background:${v.ebc!=null?ebcColor(v.ebc):'var(--surface-2)'}"></span><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_ebc" name="bm_ebc" inputmode="numeric" value="${val(v.ebc)}" placeholder="—"><span>EBC</span></div></div></div>`:''}
+      ${show('ebc')?`<div class="f wide"><label for="e_ebc">Couleur</label><div class="ebcrow"><div style="display:grid;gap:6px"><input type="range" id="e_ebcR" min="2" max="120" step="1" value="${esc(v.ebc??20)}" aria-label="Couleur EBC"><div class="ebcbar" style="background:${ebcGradient()}"></div></div><div class="unit" style="width:128px"><span class="swatch" id="ebcSw" style="margin-left:10px;background:${v.ebc!=null?ebcColor(v.ebc):'var(--surface-2)'}"></span><input data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocomplete="off" id="e_ebc" name="bm_ebc" inputmode="numeric" value="${val(v.ebc)}" placeholder="—"><span>EBC</span></div></div></div>`:''}
       ${show('notes')?`<div class="f wide"><label for="e_notes">Notes de dégustation</label><textarea id="e_notes" name="notes" placeholder="Robe, nez, bouche, finale, accords…">${esc(v.notes)}</textarea></div>`:''}
     </div>
     ${hid.size?`<p class="muted" style="font-size:13px;margin:0">${hid.size} champ${hid.size>1?'s sont masqués':' est masqué'}. Tu peux les réafficher dans Réglages.</p>`:''}
@@ -1251,7 +1257,7 @@ function statRange(){const p=S.settings.statP||{m:'all'},t=new Date();
   if(/^m\d+$/.test(p.m)){const n=+p.m.slice(1),f=new Date(t.getFullYear(),t.getMonth()-n,t.getDate());return{from:isoD(f),to:isoD(t)}}
   if(p.m==='custom')return{from:p.from||'',to:p.to||''};return null}
 function statBeers(){const r=statRange();if(!r)return S.beers;return S.beers.filter(b=>b.date&&(!r.from||b.date>=r.from)&&(!r.to||b.date<=r.to))}
-function statBarHTML(n){const p=S.settings.statP||{m:'all'},yr=new Date().getFullYear(),ys=[...new Set(S.beers.map(b=>(b.date||'').slice(0,4)).filter(Boolean).concat(String(yr)))].sort().reverse();
+function statBarHTML(n){const p=S.settings.statP||{m:'all'},yr=new Date().getFullYear();
   const opts=[['all','Toute la collection'],['y'+yr,`Cette année (${yr})`],...(/^y\d{4}$/.test(p.m)&&p.m!=='y'+yr?[[p.m,'Année '+p.m.slice(1)]]:[]),['m3','3 derniers mois'],['m6','6 derniers mois'],['m12','12 derniers mois'],['custom','Période personnalisée…']];
   const r=statRange();
   return `<section class="panel statbar" aria-label="Période des statistiques"><div class="fgrid"><div class="f"><label for="st_p">Période</label><select class="sel" id="st_p">${opts.map(([v,l])=>`<option value="${v}" ${p.m===v?'selected':''}>${l}</option>`).join('')}</select></div>
@@ -1391,9 +1397,8 @@ function drawCal(){const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
   $('#calDay').innerHTML=S.calDay?`<div class="daylist"><div class="eyebrow">${esc(fmtDate(S.calDay))}</div>${list.length?list.map(rowHTML).join(''):'<p class="muted" style="margin:0">Aucune bière ce jour-là.</p>'}</div>`:''}
 function statMapSVG(w){const cnt={};statBeers().forEach(b=>{const c=(b.country||'').toUpperCase();if(CBY[c])cnt[c]=(cnt[c]||0)+1});const has=new Set(Object.keys(cnt).map(k=>k.split('_')[0]));
   let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;w.items.forEach(i=>{X0=Math.min(X0,i.bb[0]);Y0=Math.min(Y0,i.bb[1]);X1=Math.max(X1,i.bb[2]);Y1=Math.max(Y1,i.bb[3])});
-  const pad=(X1-X0)*.01,r0=(X1-X0)/120;
+  const pad=(X1-X0)*.01;
   const paths=w.items.map(i=>`<path class="country ${has.has(i.code)?'has':''}" d="${i.path}"/>`).join('');
-  const dots=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const[x,y]=w.proj(CBY[k].lat,CBY[k].lng);return`<circle cx="${x}" cy="${y}" r="${(r0*(1+.55*Math.sqrt(n))).toFixed(2)}" fill="var(--accent)" fill-opacity=".85" stroke="var(--surface)" stroke-width="${(r0*.25).toFixed(2)}"/>`}).join('');
   return `<div class="mapwrap" style="pointer-events:none"><svg viewBox="${X0-pad} ${Y0-pad} ${X1-X0+2*pad} ${Y1-Y0+2*pad}" role="img" aria-label="Carte des pays de ta collection">${paths}</svg></div>`}
 function drawStatMap(){loadWorld().then(w=>{const el=$('#statMap');if(w&&el&&route()==='stats')el.innerHTML=statMapSVG(w)})}
 function mapSVG(){const cnt={};S.beers.forEach(b=>{if(CBY[b.country])cnt[b.country]=(cnt[b.country]||0)+1});
@@ -1482,7 +1487,6 @@ function mapPoints(){const out=[],mode=mapMode();let un=0;
   MAP.unplaced=un;return out}
 function renderMap(){
   const mode=mapMode(),placed=mapPoints().length,un=MAP.unplaced;
-  const why={gps:'n\'a pas de position GPS. Ouvre la fiche et ajoute-en une.',pays:'n\'a pas de pays d\'origine renseigné.',lieu:'a un lieu de dégustation que je ne sais pas placer. Ajoute un GPS à une bière de ce lieu pour qu\'il apparaisse.'}[mode];
   $('#main').innerHTML=`<div class="view"><div class="toolbar"><div class="count num">${placed}<small>/ ${S.beers.length} bières sur la carte</small></div><div class="seg" role="group" aria-label="Positionner les bières par">${MODES.map(([k,l])=>`<button class="btn ghost" data-mapmode="${k}" aria-pressed="${k===mode}" style="${k===mode?'background:var(--surface-2);color:var(--accent)':''}">${l}</button>`).join('')}</div></div>
    <div class="mapbox" id="mapBox"><svg id="mapSvg" role="img" aria-label="Carte interactive des bières"></svg><svg id="mapOv" aria-hidden="false"></svg>
     <div class="mapctl"><button data-z="in" aria-label="Zoom avant">${ic('plus2')}</button><button data-z="out" aria-label="Zoom arrière">${ic('minus')}</button><button data-z="fit" aria-label="Tout afficher">${ic('fit')}</button><button data-z="loc" aria-label="Afficher votre position" title="Afficher votre position">${ic('locate')}</button></div>
@@ -1568,7 +1572,7 @@ async function updPersist(ask){const p=$('#s_persist'),b=$('#s_persistbtn');if(!
   else if(ok){p.textContent="Activé : le navigateur ne supprimera pas ces données automatiquement. Un effacement manuel des données du site les supprime toujours.";b.hidden=true}
   else{p.textContent="Non activé : le navigateur peut supprimer ces données s'il manque d'espace. Touche « Protéger » pour le demander.";b.hidden=false}}
 async function storageInfo(){try{const e=await navigator.storage.estimate();return e}catch(e){return null}}
-let sec_run=null;const SETOPEN=new Set();let setHashBound=false;
+const SETOPEN=new Set();let setHashBound=false;
 function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S.beers.reduce((s,b)=>s+(b.photos?.length||0),0);
   $('#main').innerHTML=`<div class="view">
     <div class="setsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="s_q" name="bm_sq" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Rechercher un réglage…" aria-label="Rechercher un réglage"></div>
@@ -1604,7 +1608,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
       <div class="setrow"><div><b>Tout effacer</b><p>Supprime toute la collection de ce navigateur. Pense à exporter avant.</p></div><div><button class="btn danger" id="s_wipe">${ic('trash')} Tout effacer</button></div></div>
       ${store.db?'':'<p class="err" style="margin:0">Le stockage du navigateur n\'est pas disponible ici : tes bières seront perdues à la fermeture de la page. Exporte avant de partir.</p>'}
     </section>
-    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 2.14 · fonctionne hors ligne, sans compte</p>
+    <p class="muted" style="text-align:center;font-size:12.5px;margin:0">BeersMap · version web 1.0 · fonctionne hors ligne, sans compte</p>
   </div>`;
   if(!setHashBound){setHashBound=true;window.addEventListener('hashchange',()=>{if(route()!=='reglages')SETOPEN.clear()})}
   $$('#main .panel.set').forEach((sec,i)=>{const h=sec.querySelector('h2');if(!h)return;const title=h.textContent.trim(),wrap=document.createElement('div'),body=document.createElement('div'),head=document.createElement('button'),id='setsec'+i;
@@ -1628,7 +1632,7 @@ function renderSettings(){const st=S.settings,hid=new Set(st.hidden);const nPh=S
         const show=tm||n>0;sec.classList.toggle('sq-hide',!show);if(show){sec._apply(false);any=true}});
       $('#s_none').hidden=any};
     sq.addEventListener('input',run);sq.addEventListener('keydown',e=>{if(e.key==='Escape'&&sq.value){sq.value='';run()}});
-    sec_run=run}
+}
   $('#s_country').onchange=e=>{st.country=e.target.value;saveSettings()};
   $('#s_cur').onchange=e=>{st.currency=e.target.value;saveSettings()};
   $$('[name=s_theme]').forEach(r=>r.onchange=()=>{st.theme=r.value;applyTheme();saveSettings()});
@@ -1670,11 +1674,12 @@ function verifyBackup(json,beers){try{const d=JSON.parse(json);if(d.app!=='carne
   return{ok:true,beers:d.beers.length,photos:got}}catch(e){return{ok:false,msg:'fichier illisible'}}}
 /* ---------- comparaison de deux bières ---------- */
 let CMP={a:null,b:null,pick:null,q:''};
+const starTxt=r=>'★'.repeat(Math.min(5,Math.max(0,Math.floor(+r)||0)))+(+r%1?'½':'');
 const cmpGet=id=>id?findBeer(id):null;
 function cmpVal(b,k){if(!b)return '';
-  switch(k){case'rating':return b.rating==null?'':`<span class="cmpst">${'★'.repeat(Math.floor(b.rating))}${b.rating%1?'½':''}</span><br>${fmtNum(b.rating)} / 5`;
-    case'abv':return b.abv==null?'':fmtNum(b.abv)+' %';case'ibu':return b.ibu==null?'':b.ibu+' IBU';case'ebc':return b.ebc==null?'':b.ebc+' EBC';case'blg':return b.blg==null?'':fmtNum(b.blg)+' °BLG';
-    case'price':return b.price==null?'':Number(b.price).toFixed(2).replace('.',',')+' '+(CURSYM[b.currency||S.settings.currency]||b.currency||S.settings.currency);
+  switch(k){case'rating':return b.rating==null?'':`<span class="cmpst">${starTxt(b.rating)}</span><br>${fmtNum(b.rating)} / 5`;
+    case'abv':return b.abv==null?'':fmtNum(b.abv)+' %';case'ibu':return b.ibu==null?'':esc(b.ibu)+' IBU';case'ebc':return b.ebc==null?'':esc(b.ebc)+' EBC';case'blg':return b.blg==null?'':fmtNum(b.blg)+' °BLG';
+    case'price':return b.price==null?'':Number(b.price).toFixed(2).replace('.',',')+' '+esc(CURSYM[b.currency||S.settings.currency]||b.currency||S.settings.currency);
     case'country':return b.country?esc(countryName(b.country)):'';case'pack':return packOf(b)?PACKL[packOf(b)]:'';case'date':return b.date?esc(fmtDate(b.date)):'';
     default:return b[k]?esc(String(b[k])):''}}
 function cmpRows(a,b){const rows=[['rating','Note'],['abv','Alcool'],['ibu','Amertume'],['ebc','Couleur'],['blg','Extrait'],['price','Prix'],['style','Style'],['brewery','Brasserie'],['country','Pays'],['size','Contenance'],['pack','Conditionnement'],['place','Lieu'],['date','Dégustée le']];
@@ -1716,13 +1721,58 @@ async function exportJSON(){if(!S.beers.length){toast('Rien à sauvegarder pour 
 const csvBlob=t=>{const u=new Uint16Array(t.length+1);u[0]=0xFEFF;for(let i=0;i<t.length;i++)u[i+1]=t.charCodeAt(i);return new Blob([u],{type:'text/csv;charset=utf-16le'})};
 async function exportCSV(){if(!S.beers.length){toast('Rien à exporter pour le moment');return}
   const cols=[['name','Nom'],['brewery','Brasserie'],['style','Style'],['country','Pays d\'origine'],['place','Lieu de dégustation'],['lat','Latitude'],['lng','Longitude'],['date','Date'],['rating','Note'],['size','Contenance'],['abv','Alcool %'],['ibu','IBU'],['ebc','EBC'],['blg','°BLG'],['price','Prix'],['currency','Devise'],['notes','Notes']];
-  const cell=v=>{v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const cell=v=>{v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v)&&!/^[+-]?\d[\d\s.,]*$/.test(v))v="'"+v;return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const rows=[cols.map(c=>c[1]).join(';'),...sorted(S.beers).map(b=>cols.map(([k])=>cell(k==='country'?countryName(b[k]):(typeof b[k]==='number'?String(b[k]).replace('.',','):b[k]))).join(';'))];
   if(await offer(`${stamp()}_beersmap.csv`,csvBlob('sep=;\r\n'+rows.join('\r\n'))))toast('Tableur exporté')}
+
+/* ---------- validation des données importées ----------
+   Un fichier .beersmap reçu (sauvegarde ou fiche partagée) est une donnée NON fiable :
+   chaque fiche et chaque réglage sont reconstruits champ par champ, avec type, longueur et plage vérifiés. */
+const ID_RE=/^[A-Za-z0-9_.:-]{1,100}$/,DAY_RE=/^\d{4}-\d{2}-\d{2}$/,IMG_RE=/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+const STR_LIM={name:200,brewery:200,style:120,place:200,size:60,currency:12,country:40,notes:10000};
+const NUM_LIM={abv:[0,100],ibu:[0,2000],ebc:[0,2000],blg:[0,100],price:[0,1e9],rating:[0,5],lat:[-90,90],lng:[-180,180]};
+const cleanNum=(v,lo,hi)=>{const n=typeof v==='number'?(isFinite(v)?v:null):toNum(v);return n!=null&&n>=lo&&n<=hi?n:null};
+const cleanArr=(a,max,len=300)=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length<=len).slice(0,max):[];
+function sanitizeBeer(raw,stored){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  const b={};
+  b.id=typeof raw.id==='string'&&ID_RE.test(raw.id)?raw.id:uid();
+  for(const k in STR_LIM){const v=raw[k];if(typeof v==='string')b[k]=v.slice(0,STR_LIM[k]);else if(typeof v==='number'&&isFinite(v))b[k]=String(v);else if(v===null)b[k]=null}
+  for(const k in NUM_LIM){if(raw[k]!==undefined)b[k]=cleanNum(raw[k],NUM_LIM[k][0],NUM_LIM[k][1])}
+  if(raw.date!==undefined){const d=typeof raw.date==='string'?raw.date.slice(0,10):'';b.date=DAY_RE.test(d)?d:''}
+  if(raw.pack!==undefined)b.pack=raw.pack===''||PACKL[raw.pack]?raw.pack:'';
+  if(raw.wish===true)b.wish=true;
+  if(raw.demo===true)b.demo=true;
+  b.created=typeof raw.created==='number'&&isFinite(raw.created)&&raw.created>0?raw.created:Date.now();
+  if(typeof raw.updated==='number'&&isFinite(raw.updated))b.updated=raw.updated;
+  if(stored){/* fiche déjà en base : les photos sont des Blob */b.photos=(Array.isArray(raw.photos)?raw.photos:[]).filter(p=>p instanceof Blob).slice(0,4);if(raw.thumb instanceof Blob)b.thumb=raw.thumb}
+  else b.photos=cleanArr(raw.photos,4,Infinity).filter(p=>IMG_RE.test(p));
+  if(Array.isArray(raw.crops))b.crops=raw.crops.slice(0,b.photos.length).map(c=>{if(!c||typeof c!=='object')return null;const o={};for(const k of ['x','y','w','h']){if(typeof c[k]!=='number'||!isFinite(c[k])||c[k]<0||c[k]>1e5)return null;o[k]=c[k]}return o});
+  return b}
+/* data:image → Blob, sans jamais faire échouer toute la restauration pour une photo abîmée */
+const safeBlobs=a=>(a||[]).map(p=>{try{return dataURLToBlob(p)}catch(e){return null}}).filter(Boolean);
+const SET_ENUM={quality:['low','mid','high'],theme:['system','light','dark'],view:['list','cards','compact']};
+function cleanSettings(raw){
+  const o={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return o;
+  const str=(k,n)=>{if(typeof raw[k]==='string'&&raw[k].length<=n)o[k]=raw[k]};
+  for(const k in SET_ENUM)if(SET_ENUM[k].includes(raw[k]))o[k]=raw[k];
+  str('country',40);str('currency',12);str('hmSyn',20000);
+  if(typeof raw.sort==='string'&&/^[a-z]+(-[a-z]+)?$/.test(raw.sort))o.sort=raw.sort;
+  for(const k of ['wish','geoFillPlace'])if(typeof raw[k]==='boolean')o[k]=raw[k];
+  for(const k of ['hidden','hiddenStats'])if(Array.isArray(raw[k]))o[k]=cleanArr(raw[k],50,40);
+  for(const k of ['dupIgnored','hmIgnored'])if(Array.isArray(raw[k]))o[k]=cleanArr(raw[k],20000,300);
+  if(Array.isArray(raw.delLog))o.delLog=raw.delLog.filter(t=>typeof t==='number'&&isFinite(t)).slice(-2000);
+  for(const k of ['bkSnooze','backupDays'])if(typeof raw[k]==='number'&&isFinite(raw[k])&&raw[k]>=0)o[k]=raw[k];
+  const p=raw.statP;if(p&&typeof p==='object'&&typeof p.m==='string'&&/^(all|custom|y\d{4}|m\d{1,3})$/.test(p.m)){o.statP={m:p.m};for(const k of ['from','to'])if(typeof p[k]==='string'&&DAY_RE.test(p[k]))o.statP[k]=p[k]}
+  return o}
 $('#importFile').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
   const sets=[];
   for(const f of files){let data;try{data=JSON.parse(await f.text())}catch(err){toast(`« ${f.name} » n'est pas une sauvegarde lisible.`);return}
     if(!data||data.app!=='carnet-houblon'||!Array.isArray(data.beers)){toast(`« ${f.name} » n'est pas une sauvegarde de BeersMap.`);return}
+    if(data.beers.length>20000){toast(`« ${f.name} » contient trop de fiches (20 000 maximum).`);return}
+    data.beers=data.beers.map(b=>sanitizeBeer(b)).filter(b=>b&&b.name);
+    for(const k of ['part','parts']){const n=Number(data[k]);data[k]=Number.isInteger(n)&&n>=1&&n<=1000?n:undefined}
+    if(data.settings!==undefined)data.settings=cleanSettings(data.settings);
     sets.push(data)}
   sets.sort((a,b)=>(a.part||1)-(b.part||1));
   const shared=sets.every(d=>d.share===true);
@@ -1739,11 +1789,11 @@ $('#importFile').addEventListener('change',async e=>{const files=[...e.target.fi
     if(hits.length)dupTxt=` Attention : ${hits.length} de ces fiches ${hits.length>1?'ressemblent':'ressemble'} à des bières déjà présentes (${hits.slice(0,3).join(', ')}${hits.length>3?'…':''}). Tu pourras les vérifier ensuite dans Réglages › Chercher les doublons.`}
   const ok=await ask({title:shared?(n===1?'Ajouter cette fiche ?':'Ajouter ces fiches ?'):merge?'Ajouter cette sauvegarde ?':'Restaurer cette sauvegarde ?',text:text+dupTxt,ok:merge?'Ajouter':'Restaurer',danger:!merge&&S.beers.length>0});if(!ok)return;
   toast('Restauration en cours…');
-  try{const beers=sets.flatMap(d=>d.beers).filter(b=>b&&b.id&&b.name).map(b=>({...b,thumb:undefined,photos:(b.photos||[]).filter(p=>typeof p==='string'&&p.startsWith('data:image/')).map(dataURLToBlob)}));
-    if(!merge)await dbClear();for(const b of beers)await dbPut(b);
+  try{const beers=sets.flatMap(d=>d.beers).filter(b=>b&&b.id&&b.name).map(b=>({...b,thumb:undefined,photos:safeBlobs(b.photos)}));
+    if(merge){for(const b of beers)await dbPut(b)}else await dbReplaceAll(beers);
     if(merge){const m=new Map(S.beers.concat(S.wish).map(b=>[b.id,b]));beers.forEach(b=>m.set(b.id,b));splitBeers([...m.values()])}else splitBeers(beers);
     ensureThumbs();
-    const st=sets.find(d=>d.settings&&typeof d.settings==='object');if(st){S.settings={...S.settings,...st.settings};await saveSettings()}
+    const st=sets.find(d=>d.settings&&Object.keys(d.settings).length);if(st){S.settings={...S.settings,...st.settings};await saveSettings()}
     toast(shared?`${beers.length>1?'Fiches ajoutées':'Fiche ajoutée'} à ta collection`:merge?`${beers.length} bières ajoutées · ${S.beers.length} au total`:`${beers.length} bières restaurées`);render();
     {const ng=dupScan().length;if(ng)toast(`${ng} groupe${ng>1?'s':''} de doublons possibles. Vérifie-les dans Réglages › Chercher les doublons.`,'Doublons possibles')}}catch(err){toast("La restauration a échoué. Le fichier est peut-être abîmé, ou l'espace du navigateur est plein.")}});
 
@@ -1763,11 +1813,11 @@ function demoBeers(){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);ret
 /* ---------- boot ---------- */
 (async function boot(){
   await openDB();
-  try{const s=await metaGet('settings');if(s)S.settings={...S.settings,...s}}catch(e){}
+  try{const s=await metaGet('settings');if(s)S.settings={...S.settings,...cleanSettings(s)}}catch(e){}
   try{S.lastBackup=await metaGet('lastBackup')||null}catch(e){}
   try{const r=await metaGet('lastDel');S.lastDel=r&&r.b?{b:fromStore(r.b),at:r.at}:null}catch(e){}
   try{const r=await metaGet('lastMerge');S.lastMerge=r&&r.ch?r:null}catch(e){}
-  try{splitBeers((await dbAll())||[])}catch(e){S.beers=[];S.wish=[]}
+  try{splitBeers(((await dbAll())||[]).map(b=>sanitizeBeer(b,true)).filter(Boolean))}catch(e){S.beers=[];S.wish=[]}
   setTimeout(ensureThumbs,300);
   let seeded=null;try{seeded=await metaGet('seeded')}catch(e){}
   if(!seeded&&!S.beers.length){const demo=demoBeers();for(const b of demo){try{await dbPut(b)}catch(e){}}S.beers=demo;try{await metaSet('seeded',true)}catch(e){}}
@@ -1776,5 +1826,4 @@ function demoBeers(){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);ret
 })();
 
 </script>
-
-</body></html></body></html>
+</body></html>
